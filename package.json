@@ -1,0 +1,17 @@
+{
+  "name": "stromlaget",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "description": "Live map of Sweden's electricity",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "refresh:map": "node tools/refresh-map.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "maplibre-gl": "^5.24.2"
+  }
+}

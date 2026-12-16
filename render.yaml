@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: stromlaget
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /icon.svg
+    envVars:
+      - key: RECORD # GitHub saves the history, since files here do not survive a restart
+        value: '0'
