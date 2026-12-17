@@ -1,4 +1,5 @@
 // Text and number formatting, shared by the server and the browser.
+import { NORTH_ZONES, against, withTax } from './price.js';
 
 export const SITE = 'Strömläget';
 export const ZONES = { SE1: 'Luleå', SE2: 'Sundsvall', SE3: 'Stockholm', SE4: 'Malmö' };
@@ -22,6 +23,11 @@ const sv = {
   steady: 'Balans', slow: 'Förbrukningen är högre än produktionen', fast: 'Produktionen är högre än förbrukningen',
   price: 'Elpris just nu', priceNote: 'Spotpris utan skatt, moms och elnätsavgift.', ore: 'öre/kWh',
   priceGap: (n, s) => `Elen kostar ${n} i Luleå och ${s} i Malmö.`,
+  payGap: (n, s) => `Med skatt och moms kostar elen ${n} i Luleå och ${s} i Malmö.`,
+  pay: 'Med energiskatt och moms', payNote: 'Spotpris med energiskatt och 25 % moms. Påslag och elnätsavgift tillkommer. Luleå har lägre energiskatt.',
+  usual: ['mycket lägre än snittet', 'lägre än snittet', 'ungefär som snittet', 'högre än snittet', 'mycket högre än snittet'], usualNote: (d) => `Jämfört med snittet för de senaste ${d} dagarna.`,
+  share: { button: 'Dela', copied: 'Länken är kopierad', failed: 'Kopiera länken:' },
+  stale: (t) => `Sparad kopia från ${t}. Hämtar nya siffror …`, find: 'Hitta kraftverk',
   cables: 'Utbyte med grannländerna', out: 'ut', in: 'in', exportWord: 'export', importWord: 'import', none: 'inget flöde',
   sections: 'Från norr till söder', windLayer: 'Vind', mapLabel: 'Karta över Sveriges elnät',
   reset: 'Hela Sverige', close: 'Stäng', more: 'Mer om kraftverket', capacity: 'Effekt', area: 'Elområde', operator: 'Ägare eller operatör',
@@ -57,7 +63,7 @@ const sv = {
     headline: (fuel, pct) => [`${fuel} gav mest el i Sverige, `, pct, '.'],
     exporting: (gw, to) => `Då gick ${gw} netto ut ur landet${to ? `, mest till ${to}` : ''}.`,
     importing: (gw, from) => `Då köpte Sverige ${gw} netto${from ? `, mest från ${from}` : ''}.`,
-    gap: (n, s) => `Elen kostade ${n} i Luleå och ${s} i Malmö.`,
+    gap: (n, s) => `Elen kostade ${n} i Luleå och ${s} i Malmö.`, payGap: (n, s) => `Med skatt och moms kostade elen ${n} i Luleå och ${s} i Malmö.`,
     at: (day, time) => `${day} kl. ${time}`, price: 'Elpris då', notSaved: 'Inte sparat för den här tiden.',
   },
   replay: { open: 'Spela upp', play: 'Spela', pause: 'Pausa', live: 'Till nu', day: 'Dag', time: 'Tid på dygnet', loading: 'Hämtar dagen …', busy: 'Arkivet tar emot få frågor åt gången. Dagen hämtas strax …', failed: 'Dagen gick inte att hämta.', partial: 'Flöden mellan områden, frekvens och strömavbrott finns bara för tider vi själva har sparat.' },
@@ -66,7 +72,10 @@ const sv = {
     area: (z, city) => `Elområde ${z} (${city})`, border: 'Nära gränsen till ett annat elområde. Kontrollera på din elräkning.',
     now: 'Just nu', cheap: (d, a, b) => `Billigast ${d} ${a}–${b}`, dear: (d, a, b) => `Dyrast ${d} ${a}–${b}`, today: 'i dag', tomorrow: 'i morgon', avg: (v) => `${v} i snitt`,
     cutsNear: (n, k) => `${n} strömavbrott inom 25 km, ${k} kunder.`, cutsOne: (k) => `1 strömavbrott inom 25 km, ${k} kunder.`, cutsNone: 'Inga strömavbrott inom 25 km hos de nätbolag vi täcker. E.ON saknas.',
-    map: 'Visa på kartan', forget: 'Glöm orten', chart: 'Spotpris framåt',
+    map: 'Visa på kartan', forget: 'Glöm orten', chart: 'Pris framåt', more: 'Pris framåt och strömavbrott',
+    run: 'Billigaste tid för', hours: (n) => (n === 1 ? '1 timme' : `${n} timmar`), short: (n) => `Priserna räcker inte ${n === 1 ? '1 timme' : `${n} timmar`} framåt än. Morgondagens brukar komma omkring kl. 13.`,
+    usual: (word, avg, d) => `Priset är ${word}, som är ${avg} för de senaste ${d} dagarna.`,
+    north: 'Här är energiskatten 9,6 öre lägre före moms.', payNote: 'Med energiskatt och 25 % moms. Påslag och elnätsavgift tillkommer.',
   },
   turbine: { title: 'Vindkraftverk', height: (m) => `${m} m högt`, year: (y) => `I drift sedan ${y}`, unknown: 'Inga uppgifter om modellen.' },
   areasT: 'Produktion per elområde', areasSub: (d) => `GWh under ${d}, det senaste dygnet som är helt avräknat av eSett. Siffrorna kan vara lägre än Svenska kraftnäts, mest för vindkraft.`, total: 'Totalt',
@@ -88,6 +97,11 @@ const en = {
   steady: 'In balance', slow: 'Demand is ahead of supply', fast: 'Supply is ahead of demand',
   price: 'Power price now', priceNote: 'Spot price before tax, VAT and grid fees.', ore: 'öre/kWh',
   priceGap: (n, s) => `Power costs ${n} in Luleå and ${s} in Malmö.`,
+  payGap: (n, s) => `With tax and VAT, power costs ${n} in Luleå and ${s} in Malmö.`,
+  pay: 'With energy tax and VAT', payNote: 'Spot price with energy tax and 25% VAT. Supplier markup and grid fees come on top. Luleå has a lower energy tax.',
+  usual: ['far below average', 'below average', 'about average', 'above average', 'far above average'], usualNote: (d) => `Compared with the average of the last ${d} days.`,
+  share: { button: 'Share', copied: 'Link copied', failed: 'Copy the link:' },
+  stale: (t) => `Saved copy from ${t}. Fetching new figures …`, find: 'Find a power plant',
   cables: 'Exchange with neighbours', out: 'out', in: 'in', exportWord: 'export', importWord: 'import', none: 'no flow',
   sections: 'From north to south', windLayer: 'Wind', mapLabel: 'Map of Sweden’s power grid',
   reset: 'All of Sweden', close: 'Close', more: 'More about this plant', capacity: 'Capacity', area: 'Price area', operator: 'Owner or operator',
@@ -123,7 +137,7 @@ const en = {
     headline: (fuel, pct) => [`${fuel} made the most of Sweden’s electricity, `, pct, '.'],
     exporting: (gw, to) => `${gw} net was leaving the country${to ? `, most of it to ${to}` : ''}.`,
     importing: (gw, from) => `Sweden was buying ${gw} net${from ? `, most of it from ${from}` : ''}.`,
-    gap: (n, s) => `Power cost ${n} in Luleå and ${s} in Malmö.`,
+    gap: (n, s) => `Power cost ${n} in Luleå and ${s} in Malmö.`, payGap: (n, s) => `With tax and VAT, power cost ${n} in Luleå and ${s} in Malmö.`,
     at: (day, time) => `${day}, ${time}`, price: 'Power price then', notSaved: 'Not saved for this time.',
   },
   replay: { open: 'Replay', play: 'Play', pause: 'Pause', live: 'Live', day: 'Day', time: 'Time of day', loading: 'Fetching the day …', busy: 'The archive takes few requests at a time. The day will load shortly …', failed: 'That day could not be fetched.', partial: 'Flows between areas, frequency and power cuts exist only for times we saved ourselves.' },
@@ -132,7 +146,10 @@ const en = {
     area: (z, city) => `Price area ${z} (${city})`, border: 'Close to another price area. Check your electricity bill.',
     now: 'Right now', cheap: (d, a, b) => `Cheapest ${d} ${a}–${b}`, dear: (d, a, b) => `Dearest ${d} ${a}–${b}`, today: 'today', tomorrow: 'tomorrow', avg: (v) => `${v} on average`,
     cutsNear: (n, k) => `${n} power cuts within 25 km, ${k} customers.`, cutsOne: (k) => `1 power cut within 25 km, ${k} customers.`, cutsNone: 'No power cuts within 25 km from the grid companies we cover. E.ON is missing.',
-    map: 'Show on the map', forget: 'Forget this place', chart: 'Spot price ahead',
+    map: 'Show on the map', forget: 'Forget this place', chart: 'Price ahead', more: 'Price ahead and power cuts',
+    run: 'Cheapest time for', hours: (n) => (n === 1 ? '1 hour' : `${n} hours`), short: (n) => `Prices do not reach ${n === 1 ? '1 hour' : `${n} hours`} ahead yet. Tomorrow’s usually arrive around 13:00.`,
+    usual: (word, avg, d) => `The price is ${word}. The last ${d} days averaged ${avg}.`,
+    north: 'The energy tax here is 9.6 öre lower before VAT.', payNote: 'With energy tax and 25% VAT. Supplier markup and grid fees come on top.',
   },
   turbine: { title: 'Wind turbine', height: (m) => `${m} m tall`, year: (y) => `Running since ${y}`, unknown: 'No details about the model.' },
   areasT: 'Production by price area', areasSub: (d) => `GWh on ${d}, the latest day settled in full by eSett. Figures can be lower than Svenska kraftnät’s, mostly for wind.`, total: 'Total',
@@ -165,12 +182,14 @@ export function liveText(live, lang) {
 }
 
 /** The numbers and sentences at the top of the map. Any part whose source is down is null. */
-export function summary(snap, lang, now = Date.now(), past = false) {
+export function summary(snap, lang, now = Date.now(), past = false, pay = false) {
   const T = TEXT[lang], f = formatters(lang), V = past ? T.past : T;
   const p = snap.production?.at(-1) ?? null;
   const mix = p && FUELS.map((k) => ({ key: k, mw: p[k], share: (p[k] / p.total) * 100 }));
   const top = mix && [...mix].sort((a, b) => b.mw - a.mw)[0];
-  const prices = snap.prices && Object.fromEntries(Object.entries(snap.prices.zones).map(([z, rows]) => [z, rows.find((r) => r.t <= now && now < r.end)?.ore ?? null]));
+  const spot = snap.prices && Object.fromEntries(Object.entries(snap.prices.zones).map(([z, rows]) => [z, rows.find((r) => r.t <= now && now < r.end)?.ore ?? null]));
+  const prices = spot && Object.fromEntries(Object.entries(spot).map(([z, v]) => [z, v === null || !pay ? v : withTax(v, now, NORTH_ZONES.has(z))]));
+  const usual = !past && spot && snap.usual ? Object.fromEntries(Object.entries(spot).filter(([z, v]) => v !== null && snap.usual.zones[z] !== undefined).map(([z, v]) => [z, T.usual[against(v, snap.usual.zones[z]) + 2]])) : {};
   const sentences = [];
   if (p) sentences.push(T.produced(f.time(p.t), f.power(p.total)));
   if (snap.flows) {
@@ -178,12 +197,12 @@ export function summary(snap, lang, now = Date.now(), past = false) {
     const most = Object.entries(snap.flows.countries).sort((a, b) => sign * (b[1] - a[1]))[0]?.[0];
     sentences.push((net >= 0 ? V.exporting : V.importing)(f.power(net), T.country[most]));
   }
-  const gap = prices?.SE1 != null && prices?.SE4 != null ? (past ? V.gap : T.priceGap)(f.ore(prices.SE1), f.ore(prices.SE4)) : null;
+  const gap = prices?.SE1 != null && prices?.SE4 != null ? (pay ? V.payGap : past ? V.gap : T.priceGap)(f.ore(prices.SE1), f.ore(prices.SE4)) : null;
   const c = snap.carbon?.findLast((r) => r.t <= now) ?? null;
   const carbon = c && T.carbonNow(f.num(c.g), c.forecast);
   const k = snap.cuts;
   const planned = k?.list.filter((o) => o.planned).length;
   const cuts = k && (k.list.length ? T.cutsNow(f.num(k.customers), k.list.length - planned, planned) : T.cutsNone);
   const cutsNote = k && T.cutsNote(new Intl.ListFormat(T.locale).format(k.operators));
-  return { carbon, carbonG: c?.g ?? null, carbonForecast: c?.forecast ?? null, cuts, cutsNote, at: p?.t ?? null, total: p?.total ?? null, mix, prices, headline: top ? V.headline(T.fuelSubject[top.key], f.pct(top.share)) : [T.title, '', ''], detail: sentences.join(' '), gap };
+  return { carbon, carbonG: c?.g ?? null, carbonForecast: c?.forecast ?? null, cuts, cutsNote, at: p?.t ?? null, total: p?.total ?? null, mix, prices, spot, usual, headline: top ? V.headline(T.fuelSubject[top.key], f.pct(top.share)) : [T.title, '', ''], detail: sentences.join(' '), gap };
 }

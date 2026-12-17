@@ -160,12 +160,16 @@ const turbines = read('turbines.json').elements.filter((e) => e.lon != null && !
 fs.writeFileSync('public/turbines.json', JSON.stringify({ words, turbines }));
 
 // Places and postcodes, each placed in a price area with the exact borders.
+// Homes here pay less energy tax: lagen (1994:1776) om skatt på energi, 11 kap. 4 §. GeoNames says Malung.
+const NORTH_COUNTIES = ['Norrbotten', 'Västerbotten', 'Jämtland'];
+const NORTH_TOWNS = ['Sollefteå', 'Ånge', 'Örnsköldsvik', 'Ljusdal', 'Malung', 'Malung-Sälen', 'Mora', 'Orsa', 'Älvdalen', 'Torsby'];
+const lowerTax = (county, town) => NORTH_COUNTIES.includes(county) || NORTH_TOWNS.includes(town);
 const groups = new Map();
 for (const line of fs.readFileSync(path.join(dir, 'postcodes.txt'), 'utf8').split('\n')) {
   const c = line.split('\t');
   if (c.length < 11) continue;
   const key = `${c[2]}|${c[3]}`;
-  groups.set(key, [...(groups.get(key) ?? []), { code: Number(c[1].replace(/\s/g, '')), lat: Number(c[9]), lon: Number(c[10]) }]);
+  groups.set(key, [...(groups.get(key) ?? []), { code: Number(c[1].replace(/\s/g, '')), low: lowerTax(c[3], c[5]), lat: Number(c[9]), lon: Number(c[10]) }]);
 }
 const places = [...groups].map(([k, list]) => {
   const [name, county] = k.split('|');
@@ -175,7 +179,7 @@ const places = [...groups].map(([k, list]) => {
   const own = zone([lon, lat]);
   // Near a border if anywhere within about 15 km lies in another area.
   const border = [[0.27, 0], [-0.27, 0], [0, 0.135], [0, -0.135]].some(([x, y]) => { const z = zoneOf([lon + x, lat + y]); return z && z !== own; });
-  return [name, county, Math.round(lat * 1e3) / 1e3, Math.round(lon * 1e3) / 1e3, Number(own[2]), border ? 1 : 0, list.map((p) => p.code).sort((a, b) => a - b).map((v, i, a) => (i ? v - a[i - 1] : v))];
+  return [name, county, Math.round(lat * 1e3) / 1e3, Math.round(lon * 1e3) / 1e3, Number(own[2]), border ? 1 : 0, list.map((p) => p.code).sort((a, b) => a - b).map((v, i, a) => (i ? v - a[i - 1] : v)), list.filter((p) => p.low).length * 2 > list.length ? 1 : 0];
 }).sort((a, b) => a[0].localeCompare(b[0], 'sv'));
 fs.writeFileSync('public/places.json', JSON.stringify(places));
 console.log({ turbines: turbines.length, withMW: turbines.filter((t) => t[2]).length, GW: Math.round(turbines.reduce((n, t) => n + (t[2] ?? 0), 0) / 100) / 10, places: places.length, nearBorder: places.filter((p) => p[5]).length });

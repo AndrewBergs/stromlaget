@@ -4,15 +4,15 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { areas, frequency, snapshot, status, wind } from './lib/sources.js';
-import { Busy, FIRST_DAY, dayData, startRecorder, validDay, warmUp } from './lib/history.js';
+import { areas, frequency, status, wind } from './lib/sources.js';
+import { Busy, FIRST_DAY, current, dayData, startRecorder, validDay, warmUp } from './lib/history.js';
 import { render } from './lib/pages.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT ?? 4650);
 const ORIGIN = process.env.SITE_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? `http://localhost:${PORT}`;
 
-const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const VENDOR = {
   '/vendor/maplibre.js': 'node_modules/maplibre-gl/dist/maplibre-gl-csp.js',
   '/vendor/maplibre-worker.js': 'node_modules/maplibre-gl/dist/maplibre-gl-csp-worker.js',
@@ -20,7 +20,10 @@ const VENDOR = {
   '/vendor/grotesk.woff2': 'node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2',
 };
 
+const PACKED = new Set(['.woff2', '.png'].map((x) => TYPES[x])); // already compressed
+
 const HEADERS = {
+  'x-site': 'stromlaget', // lets sw.js tell our pages from the host's own "starting up" page
   'content-security-policy': "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
@@ -40,19 +43,29 @@ function staticFile(url) {
   const hit = files.get(full);
   if (hit?.mtime === stat.mtimeMs) return hit;
   const body = fs.readFileSync(full);
-  const entry = { mtime: stat.mtimeMs, type, body, gz: type === TYPES['.woff2'] ? null : zlib.gzipSync(body), etag: `"${createHash('sha1').update(body).digest('base64url')}"` };
+  const entry = { mtime: stat.mtimeMs, type, body, gz: PACKED.has(type) ? null : zlib.gzipSync(body), etag: `"${createHash('sha1').update(body).digest('base64url')}"` };
   files.set(full, entry);
   return entry;
 }
 
+// One fingerprint for all files. Pages link to /v/<fingerprint>/…, so browsers can keep the files for
+// good and still get new ones the moment anything changes. Scripts import each other by relative path.
+const VERSION = (() => {
+  const names = fs.readdirSync(path.join(root, 'public'), { recursive: true }).map(String).filter((n) => TYPES[path.extname(n)] && n !== 'sw.js').map((n) => `/${n.split(path.sep).join('/')}`);
+  const h = createHash('sha1');
+  for (const n of [...names.sort(), ...Object.keys(VENDOR)]) h.update(n).update(staticFile(n).body);
+  return h.digest('base64url').replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
+})();
+const asset = (url) => `/v/${VERSION}${url}`;
+
 function send(req, res, code, type, body, extra = {}, gz = null) {
-  const gzip = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '') && type !== TYPES['.woff2'];
+  const gzip = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '') && !PACKED.has(type);
   const out = gzip ? gz ?? zlib.gzipSync(body) : Buffer.from(body);
   res.writeHead(code, { ...HEADERS, 'content-type': type, 'content-length': out.length, vary: 'accept-encoding', ...(gzip && { 'content-encoding': 'gzip' }), ...extra });
   res.end(req.method === 'HEAD' ? undefined : out);
 }
 
-const API = { '/api/snapshot': snapshot, '/api/frequency': frequency, '/api/wind': wind };
+const API = { '/api/snapshot': current, '/api/frequency': frequency, '/api/wind': wind };
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -75,14 +88,15 @@ const server = http.createServer(async (req, res) => {
       }
     }
     if (path.extname(url)) {
-      const f = staticFile(url);
+      const [, version, rest] = url.match(/^\/v\/([A-Za-z0-9]+)(\/.+)$/) ?? [null, null, url];
+      const f = staticFile(rest);
       if (f) {
-        const cache = { etag: f.etag, 'cache-control': 'public, max-age=0, must-revalidate' };
+        const cache = { etag: f.etag, 'cache-control': version === VERSION ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate' };
         if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, { ...HEADERS, ...cache }); return res.end(); }
         return send(req, res, 200, f.type, f.body, cache, f.gz);
       }
     }
-    const page = await render(url, { origin: ORIGIN, snapshot, frequency, status, areas, firstDay: FIRST_DAY });
+    const page = await render(url, { origin: ORIGIN, asset, snapshot: current, frequency, status, areas, firstDay: FIRST_DAY });
     if (page.redirect) { res.writeHead(301, { ...HEADERS, location: page.redirect }); return res.end(); }
     send(req, res, page.code, page.type ?? 'text/html; charset=utf-8', page.body, { 'cache-control': 'no-cache' });
   } catch (e) {

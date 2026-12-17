@@ -1,5 +1,6 @@
 import { COLORS, FUELS, TEXT, ZONES, formatters } from './i18n.js';
 import { divergingBars, lineChart, niceTicks, stackedBars, table } from './charts.js';
+import { keepFresh } from './fresh.js';
 
 const lang = document.documentElement.lang;
 const T = TEXT[lang], D = T.dash, f = formatters(lang);
@@ -76,3 +77,5 @@ setInterval(async () => {
   try { [snap, freq] = await Promise.all([get('/api/snapshot'), get('/api/frequency')]); draw(snap, freq); } catch { /* keep the last drawing */ }
 }, 60_000);
 addEventListener('resize', () => snap.flows && draw(snap, freq));
+// The tiles are drawn by the server, so an old copy is loaded again as soon as the server answers.
+keepFresh({ lang, asOf: snap.generatedAt, onFresh: () => { location.reload(); return new Promise(() => {}); } });

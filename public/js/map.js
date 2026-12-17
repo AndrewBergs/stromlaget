@@ -3,6 +3,10 @@ import { lineChart } from './charts.js';
 import { setUpPlace } from './place.js';
 import { setUpReplay } from './replay.js';
 import { FROM, GLYPHS, addDetail } from './detail.js';
+import { NORTH_ZONES, withTax } from './price.js';
+import { outagesFor } from './outages.js';
+import { readLink } from './share.js';
+import { keepFresh } from './fresh.js';
 
 const lang = document.documentElement.lang;
 const T = TEXT[lang], f = formatters(lang);
@@ -13,6 +17,7 @@ let now = data('snap');
 let snap = now, past = null;
 const plants = data('plants');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+const file = (name) => new URL(`../${name}`, import.meta.url);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
 // Live frequency does not depend on the map, so it starts first.
@@ -58,11 +63,11 @@ function priceColor(ore) {
 }
 
 const phone = matchMedia('(max-width: 860px)');
-const room = () => ($('replay').hidden ? 0 : phone.matches ? 250 : 110);
-const home = () => ({ bounds: [[8.6, 53.4], [25.6, 69.2]], padding: phone.matches ? { top: 62, bottom: 20 + room(), left: 4, right: 4 } : { top: 40, bottom: 24 + room(), left: 24, right: 24 } });
+const room = () => ($('replay').hidden ? 0 : phone.matches ? 300 : 110);
+const home = () => ({ bounds: [[8.6, 53.4], [25.6, 69.2]], padding: phone.matches ? { top: 112, bottom: 20 + room(), left: 4, right: 4 } : { top: 40, bottom: 24 + room(), left: 24, right: 24 } });
 
 const { maplibregl } = window;
-maplibregl.setWorkerUrl('/vendor/maplibre-worker.js');
+maplibregl.setWorkerUrl(new URL('../vendor/maplibre-worker.js', import.meta.url).href);
 const map = new maplibregl.Map({
   container: 'map',
   style: { version: 8, glyphs: GLYPHS, sources: {}, layers: [{ id: 'sea', type: 'background', paint: { 'background-color': '#0a1a1f' } }] },
@@ -70,7 +75,7 @@ const map = new maplibregl.Map({
   minZoom: 2.6, maxZoom: 19, maxBounds: [[-12, 38], [46, 75]],
   dragRotate: false, pitchWithRotate: false, cooperativeGestures: phone.matches,
   attributionControl: false,
-  locale: lang === 'sv' ? { 'CooperativeGesturesHandler.WindowsHelpText': 'Håll ned Ctrl och rulla för att zooma', 'CooperativeGesturesHandler.MacHelpText': 'Håll ned ⌘ och rulla för att zooma', 'CooperativeGesturesHandler.MobileHelpText': 'Använd två fingrar för att flytta kartan', 'AttributionControl.ToggleAttribution': 'Visa källor', 'Map.Title': T.mapLabel, 'NavigationControl.ZoomIn': 'Zooma in', 'NavigationControl.ZoomOut': 'Zooma ut' } : {},
+  locale: lang === 'sv' ? { 'Map.Title': 'Karta', 'NavigationControl.ZoomIn': 'Zooma in', 'NavigationControl.ZoomOut': 'Zooma ut', 'CooperativeGesturesHandler.WindowsHelpText': 'Håll ned Ctrl och rulla för att zooma', 'CooperativeGesturesHandler.MacHelpText': 'Håll ned ⌘ och rulla för att zooma', 'CooperativeGesturesHandler.MobileHelpText': 'Använd två fingrar för att flytta kartan', 'AttributionControl.ToggleAttribution': 'Visa källor', 'Map.Title': T.mapLabel, 'NavigationControl.ZoomIn': 'Zooma in', 'NavigationControl.ZoomOut': 'Zooma ut' } : {},
 });
 map.touchZoomRotate.disableRotation();
 map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: `© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <a href="${href(lang, '/om')}">${T.allSources}</a>` }));
@@ -93,7 +98,7 @@ function tag(id, cls, at, strong, sub, anchor = 'center') {
   t.node.children[1].hidden = !sub;
 }
 
-const geo = await fetch('/geo.json').then((r) => r.json());
+const geo = await fetch(file('geo.json')).then((r) => r.json());
 await new Promise((r) => (map.loaded() ? r() : map.once('load', r)));
 
 if (phone.matches) map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
@@ -150,7 +155,7 @@ function turbineIcon() {
 async function addTurbines() {
   if (turbines) return;
   turbines = { words: [], turbines: [] };
-  const d = await fetch('/turbines.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const d = await fetch(file('turbines.json')).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!d) { turbines = null; return; }
   turbines = d;
   map.addImage('turbine', turbineIcon(), { pixelRatio: 2 });
@@ -174,7 +179,7 @@ function zoomed() {
   if (detailed || z < FROM) return;
   detailed = true;
   addDetail(map, { below: 'lines', belowNames: 'plants-cap' });
-  fetch('/lines.json').then((r) => (r.ok ? r.json() : null)).then((d) => d && map.getSource('lines').setData(d)).catch(() => {});
+  fetch(file('lines.json')).then((r) => (r.ok ? r.json() : null)).then((d) => d && map.getSource('lines').setData(d)).catch(() => {});
 }
 map.on('zoom', zoomed);
 zoomed();
@@ -262,8 +267,20 @@ map.on('move', () => still.matches && draw(0));
 still.addEventListener('change', () => { gusts = []; still.matches ? draw(0) : requestAnimationFrame(loop); });
 
 // ---- Text and labels.
+// Every price on the page follows the same switch, so two figures never mean different things.
+const pay = { boxes: [...document.querySelectorAll('.pay')], on: false };
+try { pay.on = localStorage.getItem('skatt') === '1'; } catch { /* storage is off */ }
+for (const b of pay.boxes) {
+  b.checked = pay.on;
+  b.addEventListener('change', () => {
+    pay.on = b.checked;
+    for (const o of pay.boxes) o.checked = pay.on;
+    try { localStorage.setItem('skatt', pay.on ? '1' : '0'); } catch { /* storage is off */ }
+    paint(); area.paint();
+  });
+}
 function paint() {
-  const s = summary(snap, lang, past ?? Date.now(), past !== null);
+  const s = summary(snap, lang, past ?? Date.now(), past !== null, pay.on);
   const when = (t) => (past ? T.past.at(f.day(t), f.time(t)) : T.mixAt(f.time(t)));
   $('price-h').textContent = past ? T.past.price : T.price;
   const h = $('headline');
@@ -279,13 +296,16 @@ function paint() {
   }
   if (s.at) $('mix-at').textContent = when(s.at);
   for (const z of Object.keys(ZONES)) {
-    const ore = s.prices?.[z] ?? null, color = priceColor(ore);
+    const ore = s.prices?.[z] ?? null, color = priceColor(s.spot?.[z] ?? null);
     map.setFeatureState({ source: 'zones', id: z }, { color });
     const li = document.querySelector(`#prices [data-z=${z}]`);
     li.querySelector('i').style.background = color;
     li.querySelector('b').textContent = ore === null ? '–' : f.ore(ore);
+    li.querySelector('em').textContent = s.usual[z] ?? '';
     tag(z, 'zone', ZONE_AT[z], ore === null ? '–' : f.ore(ore), `${ZONES[z]} ${z}`);
   }
+  $('price-note').textContent = pay.on ? T.payNote : T.priceNote;
+  $('usual-note').textContent = !past && snap.usual ? T.usualNote(snap.usual.days) : '';
   const seen = new Set((snap.flows?.sections ?? []).map((x) => x.from + x.to));
   for (const k of Object.keys(CUT_AT)) if (tags.has(k)) tags.get(k).node.hidden = !seen.has(k);
   if (snap.flows) {
@@ -305,7 +325,13 @@ function paint() {
 paint();
 if (!still.matches) requestAnimationFrame(loop);
 
-setInterval(() => { if (!document.hidden) get('/api/snapshot').then((s) => { now = s; if (!past) { snap = s; paint(); } paintPlace(); }).catch(() => {}); }, 60_000);
+function update(s) {
+  now = s;
+  for (const p of plants) p.outages = s.outages ? outagesFor(p, s.outages) : null;
+  if (!past) { snap = s; paint(); }
+  area.paint();
+}
+setInterval(() => { if (!document.hidden) get('/api/snapshot').then(update).catch(() => {}); }, 60_000);
 
 $('wind').addEventListener('click', async (e) => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
@@ -335,7 +361,12 @@ function card(p) {
   near.addEventListener('click', () => map[still.matches ? 'jumpTo' : 'flyTo']({ center: [p.lon, p.lat], zoom: 14.5 }));
   show(p.name, [line, ...(live ? [el('p', '', live)] : []), p.outages?.length ? list : el('p', 'note', p.outages ? T.noOutage : T.unavailable), near, link]);
 }
-function hide() { $('card').hidden = true; }
+function hide() {
+  const inside = $('card').contains(document.activeElement);
+  $('card').hidden = true;
+  $('find').value = '';
+  if (inside) $('find').focus();
+}
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('card').hidden) hide(); });
 const pick = (pt) => {
   const layers = ['cuts', 'plants-cap', 'turbines'].filter((l) => map.getLayer(l));
@@ -343,7 +374,9 @@ const pick = (pt) => {
   const gap = (h) => { const q = map.project(h.geometry.coordinates); return Math.hypot(q.x - pt.x, q.y - pt.y); };
   return hits.sort((a, b) => gap(a) - gap(b))[0];
 };
-map.on('click', (e) => { const h = pick(e.point); if (h) ({ cuts: () => cutCard(snap.cuts.list[h.properties.i]), turbines: () => turbineCard(h.properties.i), 'plants-cap': () => card(plants[h.properties.i]) })[h.layer.id](); else $('card').hidden = true; });
+map.on('click', (e) => { const h = pick(e.point); if (h) ({ cuts: () => cutCard(snap.cuts.list[h.properties.i]), turbines: () => turbineCard(h.properties.i), 'plants-cap': () => card(plants[h.properties.i]) })[h.layer.id](); else hide(); });
+// The keyboard way to every plant. Focus stays in the list so that arrow keys keep working there.
+$('find').addEventListener('change', (e) => { const p = plants.find((q) => q.slug === e.target.value); if (!p) return hide(); map.jumpTo({ center: [p.lon, p.lat], zoom: 9 }); card(p); });
 map.on('mousemove', (e) => { map.getCanvas().style.cursor = pick(e.point) ? 'pointer' : ''; });
 $('reset').addEventListener('click', () => { const h = home(); map.fitBounds(h.bounds, { padding: h.padding, animate: !still.matches }); });
 // ---- Power cuts.
@@ -351,7 +384,7 @@ $('cutsbtn').addEventListener('click', (e) => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
   e.currentTarget.setAttribute('aria-pressed', on);
   map.setLayoutProperty('cuts', 'visibility', on ? 'visible' : 'none');
-  if (!on) $('card').hidden = true;
+  if (!on) hide();
 });
 function cutCard(o) {
   show(o.area ?? T.cuts, [
@@ -362,7 +395,7 @@ function cutCard(o) {
 }
 
 // ---- Replay and your area.
-setUpReplay({
+const replayAt = setUpReplay({
   lang,
   // Keep the whole country clear of the panel, unless the visitor has zoomed in somewhere.
   toggled() { const far = map.getZoom() < 6; map.resize(); if (far) map.fitBounds(home().bounds, { padding: home().padding, animate: false }); },
@@ -381,9 +414,10 @@ setUpReplay({
   },
 });
 let pin = null;
-const paintPlace = setUpPlace({
+const area = setUpPlace({
   lang,
   getSnap: () => now,
+  paid: () => pay.on,
   onShow({ lat, lon }) { map[still.matches ? 'jumpTo' : 'flyTo']({ center: [lon, lat], zoom: 10.5 }); if (phone.matches) document.querySelector('.mapwrap').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); },
   onMove(p) {
     pin?.remove(); pin = null;
@@ -395,5 +429,13 @@ const paintPlace = setUpPlace({
   },
 });
 
-const wanted = plants.find((p) => `#${p.slug}` === location.hash);
-if (wanted) { map.jumpTo({ center: [wanted.lon, wanted.lat], zoom: 12 }); card(wanted); }
+/** Opens what a link points at: a plant, a place or a replayed moment. */
+function follow() {
+  const p = plants.find((q) => `#${q.slug}` === location.hash), l = readLink(location.hash);
+  if (p) { map.jumpTo({ center: [p.lon, p.lat], zoom: 12 }); card(p); }
+  if (l.day) replayAt(l.day, l.time);
+  return l;
+}
+follow();
+addEventListener('hashchange', () => { const l = follow(); if (l.place) area.open(l.place); });
+keepFresh({ lang, asOf: now.generatedAt, onFresh: update });

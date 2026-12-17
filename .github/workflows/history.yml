@@ -1,17 +1,18 @@
 name: Save history
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *' # away from the full hour, when GitHub is busiest
+    - cron: '7,22,37,52 * * * *' # a spare: GitHub skips most of these, so an outside timer starts the job
   workflow_dispatch:
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: history
   cancel-in-progress: false
 jobs:
   save:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,5 +30,10 @@ jobs:
             git -C saved checkout --orphan history
             git -C saved rm -rfq .
           fi
+      - name: Report sources that have been down for hours
+        continue-on-error: true # never stops a reading from being saved
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: DATA_DIR="$PWD/saved" node tools/check-sources.mjs
       - name: Save one reading
         run: bash tools/save-history.sh saved

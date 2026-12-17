@@ -1,5 +1,6 @@
 // Replay of any day: turns a day from /api/day into snapshots the map already knows how to draw.
 import { TEXT, formatters } from './i18n.js';
+import { clearLink, shareButton } from './share.js';
 
 const NEIGHBOUR = { NO1: 'NO', NO3: 'NO', NO4: 'NO', DK1: 'DK', DK2: 'DK', FI: 'FI', LT: 'LT', PL: 'PL', DE: 'DE' };
 
@@ -30,7 +31,8 @@ export function setUpReplay({ lang, show, live, toggled }) {
   const T = TEXT[lang], R = T.replay, f = formatters(lang);
   const $ = (id) => document.getElementById(id);
   const form = $('replay'), btn = $('replaybtn'), slider = $('re-time');
-  let day = null, timer = null, asked = 0;
+  let day = null, timer = null, asked = 0, startAt = null;
+  const clock = (t) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit' }).format(t);
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date());
   const stop = () => { clearInterval(timer); timer = null; $('re-play').textContent = R.play; };
   const draw = () => {
@@ -55,7 +57,9 @@ export function setUpReplay({ lang, show, live, toggled }) {
     if (!res?.ok || !data?.points?.length) { $('re-note').textContent = R.failed; return; }
     day = data;
     slider.max = day.points.length - 1;
-    slider.value = 0;
+    // A shared link names a time of day. Anything else starts at midnight.
+    slider.value = Math.max(0, startAt ? day.points.findLastIndex((p) => clock(p.t) <= startAt) : 0);
+    startAt = null;
     $('re-note').textContent = day.samples.length < day.points.length / 2 ? R.partial : '';
     draw();
   }
@@ -69,9 +73,10 @@ export function setUpReplay({ lang, show, live, toggled }) {
       load();
     } else { stop(); asked++; day = null; live(); }
   };
-  btn.addEventListener('click', () => open(form.hidden));
-  $('re-live').addEventListener('click', () => { open(false); btn.focus(); });
-  $('re-day').addEventListener('change', () => { if ($('re-day').checkValidity() && $('re-day').value) load(); });
+  btn.addEventListener('click', () => { clearLink(); open(form.hidden); });
+  shareButton($('re-share'), lang, () => ({ dag: $('re-day').value, tid: clock(day?.points[Number(slider.value)].t ?? Date.now()) }));
+  $('re-live').addEventListener('click', () => { clearLink(); open(false); btn.focus(); });
+  $('re-day').addEventListener('change', () => { if ($('re-day').checkValidity() && $('re-day').value) { clearLink(); load(); } });
   slider.addEventListener('input', () => { stop(); draw(); });
   form.addEventListener('submit', (e) => e.preventDefault());
   $('re-play').addEventListener('click', () => {
@@ -85,4 +90,11 @@ export function setUpReplay({ lang, show, live, toggled }) {
       draw();
     }, 250);
   });
+  /** Opens a day from a link, at the given time. */
+  return (date, time) => {
+    $('re-day').max = today();
+    if (date < $('re-day').min || date > today()) return;
+    $('re-day').value = date; startAt = time;
+    if (form.hidden) open(true); else load();
+  };
 }
