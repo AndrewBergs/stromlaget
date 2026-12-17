@@ -14,7 +14,7 @@ const sv = {
   fuelShort: { water: 'Vatten', wind: 'Vind', nuclear: 'Kärnkraft', other: 'Övrigt' },
   fuelSubject: { water: 'Vattenkraften', wind: 'Vindkraften', nuclear: 'Kärnkraften', other: 'Värmekraften' },
   country: { NO: 'Norge', DK: 'Danmark', FI: 'Finland', LT: 'Litauen', PL: 'Polen', DE: 'Tyskland' },
-  headline: (fuel, pct) => [`${fuel} ger mest el i Sverige, `, pct, '.'],
+  headline: (fuel, pct) => [`${fuel} ger mest el i Sverige, `, pct],
   produced: (time, gw) => `Klockan ${time} producerade landet ${gw}.`,
   exporting: (gw, to) => `Just nu går ${gw} netto ut ur landet, mest till ${to}.`,
   importing: (gw, from) => `Just nu köper Sverige ${gw} netto, mest från ${from}.`,
@@ -30,14 +30,14 @@ const sv = {
   stale: (t) => `Sparad kopia från ${t}. Hämtar nya siffror …`, find: 'Hitta kraftverk',
   cables: 'Utbyte med grannländerna', out: 'ut', in: 'in', exportWord: 'export', importWord: 'import', none: 'inget flöde',
   sections: 'Från norr till söder', windLayer: 'Vind', mapLabel: 'Karta över Sveriges elnät',
-  reset: 'Hela Sverige', close: 'Stäng', more: 'Mer om kraftverket', capacity: 'Effekt', area: 'Elområde', operator: 'Ägare eller operatör',
+  reset: 'Hela Sverige', close: 'Stäng', more: 'Mer om kraftverket', capacity: 'Effekt', source: 'Kraftslag', area: 'Elområde', operator: 'Ägare eller operatör',
   outNow: 'Ur drift just nu', outUntil: (mw, t) => `${mw} borta till ${t}`, planned: 'planerat', unplanned: 'oplanerat',
-  noOutage: 'Ingen anmäld begränsning just nu.', noLive: 'Aktuell produktion visas bara för kärnkraftverken. För övriga visas effekt och anmälda avbrott.',
-  allSources: 'Alla källor', closer: 'Zooma in på kraftverket', makes: 'Producerar nu', measured: (mw) => `${mw}, uppmätt av OKG`, worked: (mw) => `omkring ${mw}, beräknat`, about: 'ca ', together: (mw) => `Forsmark och Ringhals ger nu omkring ${mw} tillsammans.`,
+  noOutage: 'Ingen anmäld begränsning just nu', noLive: 'Aktuell produktion visas bara för kärnkraftverken. För övriga visas effekt och anmälda avbrott.',
+  allSources: 'Alla källor', closer: 'Zooma in på kraftverket', makes: 'Producerar nu', measured: (mw) => `${mw}, uppmätt av OKG`, worked: (mw) => `omkring ${mw}, beräknat`, about: 'ca ', together: (mw) => `Forsmark och Ringhals ger nu omkring ${mw} tillsammans`,
   carbon: 'Koldioxid', carbonNow: (g, fc) => `${g} g CO₂ per kWh${fc ? ', prognos' : ''}`,
-  cuts: 'Strömavbrott', cutsLayer: 'Strömavbrott', cutsNone: 'Inga avbrott rapporterade just nu.',
+  cuts: 'Strömavbrott', cutsLayer: 'Strömavbrott', cutsNone: 'Inga avbrott rapporterade just nu',
   cutsNow: (n, a, b) => `${n} kunder utan el. ${a} oplanerade och ${b} planerade avbrott.`, cutsNote: (ops) => `Från ${ops}. E.ON och de flesta mindre nätbolag saknas.`,
-  cutCard: (n) => (n === null ? 'Okänt antal kunder' : n === 1 ? '1 kund utan el' : `${n} kunder utan el`), cutUntil: (t) => `Väntas vara klart ${t}.`,
+  cutCard: (n) => (n === null ? 'Okänt antal kunder' : n === 1 ? '1 kund utan el' : `${n} kunder utan el`), cutUntil: (t) => `Väntas vara klart ${t}`,
   late: 'Vissa siffror är försenade.', unavailable: 'Uppgift saknas just nu',
   dash: {
     title: 'Sveriges el i dag', desc: 'Dagens produktion, elpris, utbyte med grannländerna och frekvens i diagram.',
@@ -45,39 +45,39 @@ const sv = {
     supply: 'Produktion per kraftslag', supplySub: 'GW, varje kvart', priceT: 'Spotpris per elområde', priceSub: 'öre/kWh, varje kvart, hela dygnet',
     netT: 'Utbyte med utlandet', netSub: 'GW. Över noll säljer Sverige mer än det köper.', freqT: 'Frekvensen den senaste timmen', freqSub: 'Hz. Normalområdet är 49,9–50,1.',
     cablesT: 'Förbindelser just nu', cablesSub: 'MW per förbindelse', carbonT: 'Koldioxid per kilowattimme', carbonSub: 'Gram CO₂-ekvivalenter per kWh i dag, enligt Energy-Charts. Efter den streckade linjen är det prognos.', kind: 'Typ', fc: 'prognos', real: 'utfall', table: 'Visa som tabell', time: 'Tid', at: (t) => `kl. ${t}`,
-    netLag: 'De senaste kvarterna saknas tills mätvärdena från utlandsförbindelserna har kommit in.', link: 'Förbindelse', direction: 'Riktning', nowMark: 'Nu',
+    netLag: 'De senaste kvarterna saknas tills mätvärdena från utlandsförbindelserna har kommit in', link: 'Förbindelse', direction: 'Riktning', nowMark: 'Nu',
   },
   plants: { title: 'Sveriges kraftverk', desc: 'Kraftverk på minst 30 MW, med effekt, elområde och anmälda avbrott.', name: 'Namn', state: 'Läge', full: 'Inget', count: (n) => `${n} kraftverk på minst 30 MW, enligt OpenStreetMap.` },
   plant: { desc: (p) => `${p.name}: ${p.mw} MW i elområde ${p.zone}. Effekt och anmälda avbrott just nu.`, all: 'Alla kraftverk', onMap: 'Visa på kartan' },
   status: {
-    title: 'Datakällor', desc: 'Vilka datakällor som är uppdaterade just nu.', allOk: 'Alla datakällor är uppdaterade.', some: (n, of) => `${n} av ${of} datakällor är försenade eller nere.`,
+    title: 'Datakällor', desc: 'Vilka datakällor som är uppdaterade just nu.', allOk: 'Alla datakällor är uppdaterade', some: (n, of) => `${n} av ${of} datakällor är försenade eller nere`,
     source: 'Källa', data: 'Data', state: 'Läge', newest: 'Senaste data', ok: 'Uppdaterad', lateS: 'Försenad', down: 'Nere',
     names: { production: 'Produktion och förbrukning', flows: 'Flöden', frequency: 'Frekvens', prices: 'Spotpriser', outages: 'Avbrott i kraftverk', okg: 'Oskarshamn 3', carbon: 'Koldioxid', cuts: 'Strömavbrott', areas: 'Produktion per elområde', wind: 'Vind' },
   },
   notFound: { title: 'Sidan finns inte', body: 'Adressen leder ingenstans. Kartan finns kvar.', back: 'Till kartan' },
   desc: 'Karta över Sveriges el just nu: var den görs, vart den går och vad den kostar i varje elområde.',
   title: 'Sveriges el just nu',
-  foot: 'Inte kopplad till Svenska kraftnät eller någon annan källa.',
+  foot: 'Inte kopplad till Svenska kraftnät eller någon annan källa',
   skip: 'Hoppa till innehållet',
   past: {
-    headline: (fuel, pct) => [`${fuel} gav mest el i Sverige, `, pct, '.'],
+    headline: (fuel, pct) => [`${fuel} gav mest el i Sverige, `, pct],
     exporting: (gw, to) => `Då gick ${gw} netto ut ur landet${to ? `, mest till ${to}` : ''}.`,
     importing: (gw, from) => `Då köpte Sverige ${gw} netto${from ? `, mest från ${from}` : ''}.`,
     gap: (n, s) => `Elen kostade ${n} i Luleå och ${s} i Malmö.`, payGap: (n, s) => `Med skatt och moms kostade elen ${n} i Luleå och ${s} i Malmö.`,
-    at: (day, time) => `${day} kl. ${time}`, price: 'Elpris då', notSaved: 'Inte sparat för den här tiden.',
+    at: (day, time) => `${day} kl. ${time}`, price: 'Elpris då', notSaved: 'Inte sparat för den här tiden',
   },
-  replay: { open: 'Spela upp', play: 'Spela', pause: 'Pausa', live: 'Till nu', day: 'Dag', time: 'Tid på dygnet', loading: 'Hämtar dagen …', busy: 'Arkivet tar emot få frågor åt gången. Dagen hämtas strax …', failed: 'Dagen gick inte att hämta.', partial: 'Flöden mellan områden, frekvens och strömavbrott finns bara för tider vi själva har sparat.' },
+  replay: { open: 'Spela upp', play: 'Spela', pause: 'Pausa', live: 'Till nu', day: 'Dag', time: 'Tid på dygnet', loading: 'Hämtar dagen …', busy: 'Arkivet tar emot få frågor åt gången. Dagen hämtas strax …', failed: 'Dagen gick inte att hämta', partial: 'Flöden mellan områden, frekvens och strömavbrott finns bara för tider vi själva har sparat.' },
   place: {
     title: 'Din ort', label: 'Ort eller postnummer', go: 'Visa', none: 'Ingen träff. Prova en större ort i närheten.',
     area: (z, city) => `Elområde ${z} (${city})`, border: 'Nära gränsen till ett annat elområde. Kontrollera på din elräkning.',
     now: 'Just nu', cheap: (d, a, b) => `Billigast ${d} ${a}–${b}`, dear: (d, a, b) => `Dyrast ${d} ${a}–${b}`, today: 'i dag', tomorrow: 'i morgon', avg: (v) => `${v} i snitt`,
-    cutsNear: (n, k) => `${n} strömavbrott inom 25 km, ${k} kunder.`, cutsOne: (k) => `1 strömavbrott inom 25 km, ${k} kunder.`, cutsNone: 'Inga strömavbrott inom 25 km hos de nätbolag vi täcker. E.ON saknas.',
+    cutsNear: (n, k) => `${n} strömavbrott inom 25 km, ${k} kunder`, cutsOne: (k) => `1 strömavbrott inom 25 km, ${k} kunder`, cutsNone: 'Inga strömavbrott inom 25 km hos de nätbolag vi täcker. E.ON saknas.',
     map: 'Visa på kartan', forget: 'Glöm orten', chart: 'Pris framåt', more: 'Pris framåt och strömavbrott',
     run: 'Billigaste tid för', hours: (n) => (n === 1 ? '1 timme' : `${n} timmar`), short: (n) => `Priserna räcker inte ${n === 1 ? '1 timme' : `${n} timmar`} framåt än. Morgondagens brukar komma omkring kl. 13.`,
-    usual: (word, avg, d) => `Priset är ${word}, som är ${avg} för de senaste ${d} dagarna.`,
+    usual: (word, avg, d) => `Priset är ${word}. De senaste ${d} dagarna var det i snitt ${avg}.`,
     north: 'Här är energiskatten 9,6 öre lägre före moms.', payNote: 'Med energiskatt och 25 % moms. Påslag och elnätsavgift tillkommer.',
   },
-  turbine: { title: 'Vindkraftverk', height: (m) => `${m} m högt`, year: (y) => `I drift sedan ${y}`, unknown: 'Inga uppgifter om modellen.' },
+  turbine: { title: 'Vindkraftverk', height: (m) => `${m} m högt`, year: (y) => `i drift sedan ${y}`, unknown: 'Inga uppgifter om modellen' },
   areasT: 'Produktion per elområde', areasSub: (d) => `GWh under ${d}, det senaste dygnet som är helt avräknat av eSett. Siffrorna kan vara lägre än Svenska kraftnäts, mest för vindkraft.`, total: 'Totalt',
 };
 
@@ -88,7 +88,7 @@ const en = {
   fuelShort: { water: 'Hydro', wind: 'Wind', nuclear: 'Nuclear', other: 'Other' },
   fuelSubject: { water: 'Hydropower', wind: 'Wind', nuclear: 'Nuclear', other: 'Thermal power' },
   country: { NO: 'Norway', DK: 'Denmark', FI: 'Finland', LT: 'Lithuania', PL: 'Poland', DE: 'Germany' },
-  headline: (fuel, pct) => [`${fuel} makes the most of Sweden’s electricity, `, pct, '.'],
+  headline: (fuel, pct) => [`${fuel} makes the most of Sweden’s electricity, `, pct],
   produced: (time, gw) => `At ${time} the country was producing ${gw}.`,
   exporting: (gw, to) => `Right now ${gw} net is leaving the country, most of it to ${to}.`,
   importing: (gw, from) => `Right now Sweden is buying ${gw} net, most of it from ${from}.`,
@@ -104,14 +104,14 @@ const en = {
   stale: (t) => `Saved copy from ${t}. Fetching new figures …`, find: 'Find a power plant',
   cables: 'Exchange with neighbours', out: 'out', in: 'in', exportWord: 'export', importWord: 'import', none: 'no flow',
   sections: 'From north to south', windLayer: 'Wind', mapLabel: 'Map of Sweden’s power grid',
-  reset: 'All of Sweden', close: 'Close', more: 'More about this plant', capacity: 'Capacity', area: 'Price area', operator: 'Owner or operator',
+  reset: 'All of Sweden', close: 'Close', more: 'More about this plant', capacity: 'Capacity', source: 'Energy source', area: 'Price area', operator: 'Owner or operator',
   outNow: 'Out of service now', outUntil: (mw, t) => `${mw} out until ${t}`, planned: 'planned', unplanned: 'unplanned',
-  noOutage: 'No limits reported right now.', noLive: 'Current output is shown for the nuclear plants only. Others show capacity and reported outages.',
-  allSources: 'All sources', closer: 'Zoom in on the plant', makes: 'Producing now', measured: (mw) => `${mw}, measured by OKG`, worked: (mw) => `about ${mw}, calculated`, about: 'c. ', together: (mw) => `Forsmark and Ringhals are now making about ${mw} together.`,
+  noOutage: 'No limits reported right now', noLive: 'Current output is shown for the nuclear plants only. Others show capacity and reported outages.',
+  allSources: 'All sources', closer: 'Zoom in on the plant', makes: 'Producing now', measured: (mw) => `${mw}, measured by OKG`, worked: (mw) => `about ${mw}, calculated`, about: 'c. ', together: (mw) => `Forsmark and Ringhals are now making about ${mw} together`,
   carbon: 'Carbon', carbonNow: (g, fc) => `${g} g CO₂ per kWh${fc ? ', forecast' : ''}`,
-  cuts: 'Power cuts', cutsLayer: 'Power cuts', cutsNone: 'No cuts reported right now.',
+  cuts: 'Power cuts', cutsLayer: 'Power cuts', cutsNone: 'No cuts reported right now',
   cutsNow: (n, a, b) => `${n} customers without power. ${a} unplanned and ${b} planned cuts.`, cutsNote: (ops) => `From ${ops}. E.ON and most smaller grid companies are missing.`,
-  cutCard: (n) => (n === null ? 'Unknown number of customers' : n === 1 ? '1 customer without power' : `${n} customers without power`), cutUntil: (t) => `Expected back ${t}.`,
+  cutCard: (n) => (n === null ? 'Unknown number of customers' : n === 1 ? '1 customer without power' : `${n} customers without power`), cutUntil: (t) => `Expected back ${t}`,
   late: 'Some figures are late.', unavailable: 'Not available right now',
   dash: {
     title: 'Sweden’s electricity today', desc: 'Today’s production, prices, exchange with neighbours and frequency in charts.',
@@ -119,39 +119,39 @@ const en = {
     supply: 'Production by source', supplySub: 'GW, every 15 minutes', priceT: 'Spot price by area', priceSub: 'öre/kWh, every 15 minutes, whole day',
     netT: 'Exchange with other countries', netSub: 'GW. Above zero, Sweden sells more than it buys.', freqT: 'Frequency over the last hour', freqSub: 'Hz. The normal band is 49.9–50.1.',
     cablesT: 'Links right now', cablesSub: 'MW per link', carbonT: 'Carbon per kilowatt-hour', carbonSub: 'Grams of CO₂ equivalent per kWh today, from Energy-Charts. After the dashed line it is a forecast.', kind: 'Type', fc: 'forecast', real: 'actual', table: 'Show as table', time: 'Time', at: (t) => `at ${t}`,
-    netLag: 'The newest quarters are missing until readings from the cross-border links arrive.', link: 'Link', direction: 'Direction', nowMark: 'Now',
+    netLag: 'The newest quarters are missing until readings from the cross-border links arrive', link: 'Link', direction: 'Direction', nowMark: 'Now',
   },
   plants: { title: 'Sweden’s power plants', desc: 'Plants of 30 MW and up, with capacity, price area and reported outages.', name: 'Name', state: 'State', full: 'None', count: (n) => `${n} plants of at least 30 MW, from OpenStreetMap.` },
   plant: { desc: (p) => `${p.name}: ${p.mw} MW in price area ${p.zone}. Capacity and reported outages right now.`, all: 'All plants', onMap: 'Show on the map' },
   status: {
-    title: 'Data sources', desc: 'Which data sources are up to date right now.', allOk: 'Every data source is up to date.', some: (n, of) => `${n} of ${of} data sources are late or down.`,
+    title: 'Data sources', desc: 'Which data sources are up to date right now.', allOk: 'Every data source is up to date', some: (n, of) => `${n} of ${of} data sources are late or down`,
     source: 'Source', data: 'Data', state: 'State', newest: 'Newest data', ok: 'Up to date', lateS: 'Late', down: 'Down',
     names: { production: 'Production and consumption', flows: 'Flows', frequency: 'Frequency', prices: 'Spot prices', outages: 'Plant outages', okg: 'Oskarshamn 3', carbon: 'Carbon', cuts: 'Power cuts', areas: 'Production by price area', wind: 'Wind' },
   },
   notFound: { title: 'Page not found', body: 'Nothing lives at this address. The map is still there.', back: 'To the map' },
   desc: 'A map of Sweden’s electricity right now: where it is made, where it goes and what it costs in each price area.',
   title: 'Sweden’s electricity, right now',
-  foot: 'Not connected to Svenska kraftnät or any other source.',
+  foot: 'Not connected to Svenska kraftnät or any other source',
   skip: 'Skip to content',
   past: {
-    headline: (fuel, pct) => [`${fuel} made the most of Sweden’s electricity, `, pct, '.'],
+    headline: (fuel, pct) => [`${fuel} made the most of Sweden’s electricity, `, pct],
     exporting: (gw, to) => `${gw} net was leaving the country${to ? `, most of it to ${to}` : ''}.`,
     importing: (gw, from) => `Sweden was buying ${gw} net${from ? `, most of it from ${from}` : ''}.`,
     gap: (n, s) => `Power cost ${n} in Luleå and ${s} in Malmö.`, payGap: (n, s) => `With tax and VAT, power cost ${n} in Luleå and ${s} in Malmö.`,
-    at: (day, time) => `${day}, ${time}`, price: 'Power price then', notSaved: 'Not saved for this time.',
+    at: (day, time) => `${day}, ${time}`, price: 'Power price then', notSaved: 'Not saved for this time',
   },
-  replay: { open: 'Replay', play: 'Play', pause: 'Pause', live: 'Live', day: 'Day', time: 'Time of day', loading: 'Fetching the day …', busy: 'The archive takes few requests at a time. The day will load shortly …', failed: 'That day could not be fetched.', partial: 'Flows between areas, frequency and power cuts exist only for times we saved ourselves.' },
+  replay: { open: 'Replay', play: 'Play', pause: 'Pause', live: 'Live', day: 'Day', time: 'Time of day', loading: 'Fetching the day …', busy: 'The archive takes few requests at a time. The day will load shortly …', failed: 'That day could not be fetched', partial: 'Flows between areas, frequency and power cuts exist only for times we saved ourselves.' },
   place: {
     title: 'Your area', label: 'Place or postcode', go: 'Show', none: 'No match. Try a larger place nearby.',
     area: (z, city) => `Price area ${z} (${city})`, border: 'Close to another price area. Check your electricity bill.',
     now: 'Right now', cheap: (d, a, b) => `Cheapest ${d} ${a}–${b}`, dear: (d, a, b) => `Dearest ${d} ${a}–${b}`, today: 'today', tomorrow: 'tomorrow', avg: (v) => `${v} on average`,
-    cutsNear: (n, k) => `${n} power cuts within 25 km, ${k} customers.`, cutsOne: (k) => `1 power cut within 25 km, ${k} customers.`, cutsNone: 'No power cuts within 25 km from the grid companies we cover. E.ON is missing.',
+    cutsNear: (n, k) => `${n} power cuts within 25 km, ${k} customers`, cutsOne: (k) => `1 power cut within 25 km, ${k} customers`, cutsNone: 'No power cuts within 25 km from the grid companies we cover. E.ON is missing.',
     map: 'Show on the map', forget: 'Forget this place', chart: 'Price ahead', more: 'Price ahead and power cuts',
     run: 'Cheapest time for', hours: (n) => (n === 1 ? '1 hour' : `${n} hours`), short: (n) => `Prices do not reach ${n === 1 ? '1 hour' : `${n} hours`} ahead yet. Tomorrow’s usually arrive around 13:00.`,
     usual: (word, avg, d) => `The price is ${word}. The last ${d} days averaged ${avg}.`,
     north: 'The energy tax here is 9.6 öre lower before VAT.', payNote: 'With energy tax and 25% VAT. Supplier markup and grid fees come on top.',
   },
-  turbine: { title: 'Wind turbine', height: (m) => `${m} m tall`, year: (y) => `Running since ${y}`, unknown: 'No details about the model.' },
+  turbine: { title: 'Wind turbine', height: (m) => `${m} m tall`, year: (y) => `running since ${y}`, unknown: 'No details about the model' },
   areasT: 'Production by price area', areasSub: (d) => `GWh on ${d}, the latest day settled in full by eSett. Figures can be lower than Svenska kraftnät’s, mostly for wind.`, total: 'Total',
 };
 
@@ -178,7 +178,7 @@ export function liveText(live, lang) {
   if (!live) return null;
   const T = TEXT[lang], f = formatters(lang);
   if (live.together !== undefined) return T.together(f.power(live.together));
-  return `${T.makes}: ${(live.measured ? T.measured : T.worked)(f.power(live.mw))}.`;
+  return `${T.makes}: ${(live.measured ? T.measured : T.worked)(f.power(live.mw))}`;
 }
 
 /** The numbers and sentences at the top of the map. Any part whose source is down is null. */
@@ -204,5 +204,5 @@ export function summary(snap, lang, now = Date.now(), past = false, pay = false)
   const planned = k?.list.filter((o) => o.planned).length;
   const cuts = k && (k.list.length ? T.cutsNow(f.num(k.customers), k.list.length - planned, planned) : T.cutsNone);
   const cutsNote = k && T.cutsNote(new Intl.ListFormat(T.locale).format(k.operators));
-  return { carbon, carbonG: c?.g ?? null, carbonForecast: c?.forecast ?? null, cuts, cutsNote, at: p?.t ?? null, total: p?.total ?? null, mix, prices, spot, usual, headline: top ? V.headline(T.fuelSubject[top.key], f.pct(top.share)) : [T.title, '', ''], detail: sentences.join(' '), gap };
+  return { carbon, carbonG: c?.g ?? null, carbonForecast: c?.forecast ?? null, cuts, cutsNote, at: p?.t ?? null, total: p?.total ?? null, mix, top: top?.key ?? null, prices, spot, usual, headline: top ? V.headline(T.fuelSubject[top.key], f.pct(top.share)) : [T.title, ''], detail: sentences.join(' '), gap };
 }

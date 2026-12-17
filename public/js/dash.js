@@ -6,7 +6,7 @@ const lang = document.documentElement.lang;
 const T = TEXT[lang], D = T.dash, f = formatters(lang);
 const data = (id) => JSON.parse(document.getElementById(id).textContent);
 const part = (id) => { const s = document.getElementById(id); return { plot: s.querySelector('.plot'), tbl: s.querySelector('.tbl') }; };
-const missing = (id) => { part(id).plot.textContent = `${T.unavailable}.`; document.querySelector(`#${id} details`).hidden = true; };
+const missing = (id) => { part(id).plot.textContent = T.unavailable; document.querySelector(`#${id} details`).hidden = true; };
 const gw = (v) => `${f.num(v, 1)} GW`;
 
 function draw(snap, freq) {
@@ -19,7 +19,7 @@ function draw(snap, freq) {
     table(s.tbl, [D.time, ...FUELS.map((k) => `${T.fuelShort[k]}, MW`)], rows.toReversed().map((r) => [f.time(r.t), ...FUELS.map((k) => f.num(r[k]))]));
 
     const n = part('c-net'), net = rows.map((r) => [r.t, r.netExport === null ? null : r.netExport / 1000]);
-    lineChart(n.plot, { lang, zero: true, fmt: gw, tickFmt: (v) => f.num(v), series: [{ key: 'net', label: D.net, color: '#f3c94b', points: net }] });
+    lineChart(n.plot, { lang, zero: true, fmt: gw, tickFmt: (v) => f.num(v), series: [{ key: 'net', label: D.net, color: '#edf3ee', points: net }] });
     table(n.tbl, [D.time, `${D.net}, MW`, `${D.used}, MW`], rows.toReversed().map((r) => [f.time(r.t), r.netExport === null ? '–' : f.num(r.netExport), r.use === null ? '–' : f.num(r.use)]));
   } else { missing('c-supply'); missing('c-net'); }
 
@@ -47,7 +47,7 @@ function draw(snap, freq) {
 
   if (freq?.length > 1) {
     const q = part('c-freq'), v = freq.map((r) => r[1]);
-    const lo = Math.min(49.88, ...v), hi = Math.max(50.12, ...v);
+    const lo = Math.min(49.9, ...v), hi = Math.max(50.1, ...v);
     lineChart(q.plot, { lang, band: [49.9, 50.1], y: [lo, hi], ticks: [49.9, 50, 50.1], fmt: (x) => `${f.num(x, 3)} Hz`, tickFmt: (x) => f.num(x, 1), series: [{ key: 'hz', label: T.frequency, color: '#edf3ee', points: freq }] });
     table(q.tbl, [D.time, 'Hz'], freq.filter((_, i) => i % 6 === 0).toReversed().map((r) => [f.time(r[0]), f.num(r[1], 3)]));
   } else missing('c-freq');

@@ -136,6 +136,8 @@ for (const [a, b] of [['SE1', 'SE2'], ['SE2', 'SE3'], ['SE3', 'SE4']]) {
 const FUEL = { hydro: 'water', wind: 'wind', nuclear: 'nuclear' };
 const mw = (s) => { const m = /^([\d.,]+)\s*(GW|MW|kW)/.exec(s ?? ''); return m ? Number(m[1].replace(',', '.')) * { GW: 1000, MW: 1, kW: 0.001 }[m[2]] : 0; };
 const slugify = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// OpenStreetMap writes the word for the plant with and without a capital. Swedish has none inside a name.
+const tidy = (name) => name.replace(/(?<=\S )(Kärnkraft|Vindkraft|Kraft)(?=\p{L})/gu, (w) => w.toLowerCase()).replace('kraftstaton', 'kraftstation');
 const seen = new Set();
 const plants = read('plants.json').elements
   .map((e) => ({ name: e.tags.name, mw: Math.round(mw(e.tags['plant:output:electricity'])), source: e.tags['plant:source'] ?? '', operator: e.tags.operator ?? null, lon: round(e.center?.lon ?? e.lon), lat: round(e.center?.lat ?? e.lat) }))
@@ -145,7 +147,7 @@ const plants = read('plants.json').elements
     let slug = slugify(p.name);
     while (seen.has(slug)) slug += '-2';
     seen.add(slug);
-    return { slug, ...p, fuel: FUEL[p.source] ?? (p.source === 'solar' ? 'solar' : 'other'), zone: zoneOf([p.lon, p.lat]) ?? nearestZone([p.lon, p.lat]) };
+    return { slug, ...p, name: tidy(p.name), fuel: FUEL[p.source] ?? (p.source === 'solar' ? 'solar' : 'other'), zone: zoneOf([p.lon, p.lat]) ?? nearestZone([p.lon, p.lat]) };
   });
 
 // Single wind turbines. Text that repeats is stored once.

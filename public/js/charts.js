@@ -159,7 +159,7 @@ export function divergingBars(box, rows, { fmt, left, right }) {
   rows.forEach((r, i) => {
     const y = top + i * rowH, w = Math.abs(r.value) * k, s = Math.sign(r.value) || 1, e = Math.min(4, w);
     root.append(svg('text', { x: 0, y: y + 20, class: 'strong' }, r.label));
-    if (w > 0.5) root.append(svg('path', { d: `M${mid} ${y + 7}h${s * (w - e)}q${s * e} 0 ${s * e} ${e}v${18 - 2 * e}q0 ${e} ${-s * e} ${e}h${-s * (w - e)}z`, fill: s > 0 ? '#f3c94b' : '#3987e5' }));
+    if (w > 0.5) root.append(svg('path', { d: `M${mid} ${y + 7}h${s * (w - e)}q${s * e} 0 ${s * e} ${e}v${18 - 2 * e}q0 ${e} ${-s * e} ${e}h${-s * (w - e)}z`, fill: s > 0 ? '#d5dfda' : '#6f8b88' }));
     root.append(svg('text', { x: mid + s * (w + 8), y: y + 20, 'text-anchor': s > 0 ? 'start' : 'end' }, fmt(Math.abs(r.value))));
   });
   root.append(svg('line', { x1: mid, x2: mid, y1: top, y2: height, stroke: '#a9bcb8' }));

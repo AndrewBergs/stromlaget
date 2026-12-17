@@ -62,7 +62,7 @@ export function setUpPlace({ lang, getSnap, paid, onShow, onMove }) {
   more.append(el('summary', '', P.more), plotNote, plot, cutsLine);
   more.open = !matchMedia('(max-width: 860px)').matches;
   more.addEventListener('toggle', () => paint());
-  const tools = el('p', 'pair'), show = el('button', 'btn', P.map), send = el('button', 'btn', T.share.button), forget = el('button', 'btn', P.forget);
+  const tools = el('p', 'pair'), show = el('button', 'btn', P.map), send = el('button', 'btn', T.share.button), forget = el('button', 'quiet', P.forget);
   for (const b of [show, send, forget]) b.type = 'button';
   show.addEventListener('click', () => onShow({ lat: chosen[2], lon: chosen[3] }));
   shareButton(send, lang, () => ({ ort: `${chosen[0]}, ${chosen[1]}` }));
@@ -86,11 +86,11 @@ export function setUpPlace({ lang, getSnap, paid, onShow, onMove }) {
     const day = (x) => (f.day(x) === f.day(t) ? P.today : P.tomorrow);
     best.replaceChildren(...(found
       ? [line(P.cheap(day(found.low.from), f.time(found.low.from), f.time(found.low.to)), f.ore(ore(found.low.ore, found.low.from))), line(P.dear(day(found.high.from), f.time(found.high.from), f.time(found.high.to)), f.ore(ore(found.high.ore, found.high.from)))]
-      : [el('li', 'note', rows.length ? P.short(len) : `${T.unavailable}.`)]));
-    tax.textContent = pay ? `${P.payNote}${north ? ` ${P.north}` : ''}` : T.priceNote;
+      : [el('li', 'note', rows.length ? P.short(len) : T.unavailable)]));
+    tax.textContent = pay ? `${P.payNote}${north ? ` ${P.north}` : ''}` : T.priceNote.replace(/\.$/, '');
     const cuts = snap.cuts?.list.filter((c) => kmBetween({ lat, lon }, c) <= 25);
     const k = cuts && f.num(cuts.reduce((s, c) => s + (c.customers ?? 0), 0));
-    cutsLine.textContent = !cuts ? `${T.unavailable}.` : !cuts.length ? P.cutsNone : cuts.length === 1 ? P.cutsOne(k) : P.cutsNear(cuts.length, k);
+    cutsLine.textContent = !cuts ? T.unavailable : !cuts.length ? P.cutsNone : cuts.length === 1 ? P.cutsOne(k) : P.cutsNear(cuts.length, k);
     const ahead = rows.filter((r) => r.end > t);
     plot.hidden = plotNote.hidden = ahead.length < 2;
     plotNote.textContent = `${P.chart}, ${T.ore}`;

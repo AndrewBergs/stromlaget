@@ -165,7 +165,7 @@ async function addTurbines() {
 function turbineCard(i) {
   const [, , mw, height, year, model, operator] = turbines.turbines[i], W = turbines.words;
   const facts = [mw && `${f.num(mw, mw % 1 ? 1 : 0)} MW`, height && T.turbine.height(f.num(height)), year && T.turbine.year(year)].filter(Boolean);
-  show(T.turbine.title, [el('p', '', W[model] ?? T.turbine.unknown), ...(facts.length ? [el('p', '', `${facts.join('. ')}.`)] : []), ...(W[operator] ? [el('p', 'note', W[operator])] : [])]);
+  show(T.turbine.title, [el('p', '', W[model] ?? T.turbine.unknown), ...(facts.length ? [el('p', '', facts.join(', ').replace(/^./, (c) => c.toUpperCase()))] : []), ...(W[operator] ? [el('p', 'note', W[operator])] : [])]);
 }
 
 let detailed = false;
@@ -284,8 +284,12 @@ function paint() {
   const when = (t) => (past ? T.past.at(f.day(t), f.time(t)) : T.mixAt(f.time(t)));
   $('price-h').textContent = past ? T.past.price : T.price;
   const h = $('headline');
-  const parts = [document.createTextNode(s.headline[0]), el('em', '', s.headline[1]), document.createTextNode(s.headline[2])];
-  if (h.textContent !== s.headline.join('')) h.replaceChildren(...parts);
+  if (h.textContent !== s.headline.join('')) {
+    const share = el('em', '', s.headline[1]);
+    // The figure wears the color of its source, the same as in the bar below.
+    share.style.color = COLORS[s.top] ?? 'inherit';
+    h.replaceChildren(s.headline[0], share);
+  }
   $('detail').textContent = s.detail;
   $('gap').textContent = s.gap ?? '';
   for (const m of s.mix ?? []) {
@@ -315,7 +319,7 @@ function paint() {
     for (const x of snap.flows.sections) tag(x.from + x.to, 'cut', CUT_AT[x.from + x.to], `${f.power(x.mw)} ${x.mw >= 0 ? '↓' : '↑'}`, '');
   }
   $('carbon').textContent = s.carbon ?? T.unavailable;
-  $('cuts').textContent = s.cuts ?? (past ? T.past.notSaved : `${T.unavailable}.`);
+  $('cuts').textContent = s.cuts ?? (past ? T.past.notSaved : T.unavailable);
   $('cuts-note').textContent = past ? '' : s.cutsNote ?? '';
   paintNuclear();
   showCuts();
@@ -342,7 +346,8 @@ $('wind').addEventListener('click', async (e) => {
 
 // ---- Plant card.
 function show(title, parts) {
-  const head = el('header'), close = el('button', '', '✕');
+  const head = el('header'), close = el('button');
+  close.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
   close.type = 'button'; close.setAttribute('aria-label', T.close);
   close.addEventListener('click', hide);
   head.append(el('h2', '', title), close);
@@ -353,7 +358,7 @@ function card(p) {
   const line = el('p', '', `${f.num(p.mw)} MW, ${T.fuel[p.fuel].toLowerCase()}, ${p.zone}`);
   const live = liveText(snap.nuclear?.[p.slug], lang);
   const list = el('ul', 'outs');
-  for (const o of p.outages ?? []) list.append(el('li', '', `${o.unit}: ${T.outUntil(f.power(o.unavailable), `${f.day(o.until)} ${f.time(o.until)}`)}, ${o.planned ? T.planned : T.unplanned}.`));
+  for (const o of p.outages ?? []) list.append(el('li', '', `${o.unit}: ${T.outUntil(f.power(o.unavailable), `${f.day(o.until)} ${f.time(o.until)}`)}, ${o.planned ? T.planned : T.unplanned}`));
   const link = el('a', '', T.more);
   link.href = href(lang, `/kraftverk/${p.slug}`);
   const near = el('button', 'btn', T.closer);
@@ -388,7 +393,7 @@ $('cutsbtn').addEventListener('click', (e) => {
 });
 function cutCard(o) {
   show(o.area ?? T.cuts, [
-    el('p', '', `${T.cutCard(o.customers)}, ${o.planned ? T.planned : T.unplanned}.`),
+    el('p', '', `${T.cutCard(o.customers)}, ${o.planned ? T.planned : T.unplanned}`),
     ...(o.until ? [el('p', '', T.cutUntil(`${f.day(o.until)} ${f.time(o.until)}`))] : []),
     ...(o.operator ? [el('p', 'note', o.operator)] : []),
   ]);

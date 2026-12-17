@@ -1,7 +1,7 @@
 [
  {
   "slug": "forsmarks-karnkraftverk",
-  "name": "Forsmarks Kärnkraftverk",
+  "name": "Forsmarks kärnkraftverk",
   "mw": 3271,
   "source": "nuclear",
   "operator": "Forsmarks Kraftgrupp",
@@ -100,7 +100,7 @@
  },
  {
   "slug": "porjus-kraftstation",
-  "name": "Porjus Kraftstation",
+  "name": "Porjus kraftstation",
   "mw": 481,
   "source": "hydro",
   "operator": "Vattenfall AB",
@@ -155,7 +155,7 @@
  },
  {
   "slug": "vietas-kraftstation",
-  "name": "Vietas Kraftstation",
+  "name": "Vietas kraftstation",
   "mw": 306,
   "source": "hydro",
   "operator": "Vattenfall",
@@ -166,7 +166,7 @@
  },
  {
   "slug": "ritsem-kraftstation",
-  "name": "Ritsem Kraftstation",
+  "name": "Ritsem kraftstation",
   "mw": 304,
   "source": "hydro",
   "operator": "Vattenfall",
@@ -199,7 +199,7 @@
  },
  {
   "slug": "porsi-kraftstation",
-  "name": "Porsi Kraftstation",
+  "name": "Porsi kraftstation",
   "mw": 282,
   "source": "hydro",
   "operator": "Vattenfall",
@@ -210,7 +210,7 @@
  },
  {
   "slug": "rya-kraftvarmeverk",
-  "name": "Rya Kraftvärmeverk",
+  "name": "Rya kraftvärmeverk",
   "mw": 261,
   "source": "gas;wood;oil",
   "operator": "Göteborg Energi AB",
@@ -276,7 +276,7 @@
  },
  {
   "slug": "seitevare-kraftstation",
-  "name": "Seitevare Kraftstation",
+  "name": "Seitevare kraftstation",
   "mw": 225,
   "source": "hydro",
   "operator": "Vattenfall",
@@ -287,7 +287,7 @@
  },
  {
   "slug": "harrsele-kraftverk",
-  "name": "Harrsele Kraftverk",
+  "name": "Harrsele kraftverk",
   "mw": 223,
   "source": "hydro",
   "operator": "Statkraft",
@@ -364,7 +364,7 @@
  },
  {
   "slug": "bergeforsens-kraftverk",
-  "name": "Bergeforsens Kraftverk",
+  "name": "Bergeforsens kraftverk",
   "mw": 174,
   "source": "hydro",
   "operator": null,
@@ -441,7 +441,7 @@
  },
  {
   "slug": "akkats-kraftstation",
-  "name": "Akkats Kraftstation",
+  "name": "Akkats kraftstation",
   "mw": 150,
   "source": "hydro",
   "operator": "Vattenfall",
@@ -485,7 +485,7 @@
  },
  {
   "slug": "sorby-vindkraftspark",
-  "name": "Sörby Vindkraftspark",
+  "name": "Sörby vindkraftspark",
   "mw": 122,
   "source": "wind",
   "operator": null,
@@ -584,7 +584,7 @@
  },
  {
   "slug": "havsnas-vindkraftpark",
-  "name": "Havsnäs Vindkraftpark",
+  "name": "Havsnäs vindkraftpark",
   "mw": 93,
   "source": "wind",
   "operator": "Nordisk Vindkraft",
@@ -650,7 +650,7 @@
  },
  {
   "slug": "stor-rotliden-vindkraftpark",
-  "name": "Stor-Rotliden Vindkraftpark",
+  "name": "Stor-Rotliden vindkraftpark",
   "mw": 80,
   "source": "wind",
   "operator": "Vattenfall",
@@ -661,7 +661,7 @@
  },
  {
   "slug": "bodens-kraftstaton",
-  "name": "Bodens Kraftstaton",
+  "name": "Bodens kraftstation",
   "mw": 78,
   "source": "hydro",
   "operator": "Vattenfall AB",
@@ -1024,7 +1024,7 @@
  },
  {
   "slug": "mockfjards-kraftstation",
-  "name": "Mockfjärds Kraftstation",
+  "name": "Mockfjärds kraftstation",
   "mw": 43,
   "source": "hydro",
   "operator": null,
@@ -1068,7 +1068,7 @@
  },
  {
   "slug": "sikfors-kraftstation",
-  "name": "Sikfors Kraftstation",
+  "name": "Sikfors kraftstation",
   "mw": 40,
   "source": "hydro",
   "operator": "Skelleftekraft",
@@ -1134,7 +1134,7 @@
  },
  {
   "slug": "hoge-vag-vindkraftpark",
-  "name": "Höge Väg Vindkraftpark",
+  "name": "Höge Väg vindkraftpark",
   "mw": 38,
   "source": "wind",
   "operator": null,
@@ -1189,7 +1189,7 @@
  },
  {
   "slug": "hjuleberg-vindkraftpark",
-  "name": "Hjuleberg Vindkraftpark",
+  "name": "Hjuleberg vindkraftpark",
   "mw": 36,
   "source": "wind",
   "operator": "Vattenfall Vindkraft AB",
@@ -1277,7 +1277,7 @@
  },
  {
   "slug": "vittjarvs-kraftstation",
-  "name": "Vittjärvs Kraftstation",
+  "name": "Vittjärvs kraftstation",
   "mw": 30,
   "source": "hydro",
   "operator": "Vattenfall",
