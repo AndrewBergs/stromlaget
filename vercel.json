@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "npm test",
+  "outputDirectory": "public",
+  "regions": ["arn1"],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "{public/**,data/plants.json,node_modules/maplibre-gl/dist/{maplibre-gl-csp.js,maplibre-gl-csp-worker.js},node_modules/maplibre-gl/dist/maplibre-gl.css,node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2}"
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "git": { "deploymentEnabled": { "history": false } }
+}

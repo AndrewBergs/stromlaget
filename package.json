@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Live map of Sweden's electricity",
   "scripts": {
     "start": "node server.js",
@@ -12,6 +14,7 @@
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@vercel/functions": "^4.0.3",
     "maplibre-gl": "^5.24.2"
   }
 }

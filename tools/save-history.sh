@@ -11,7 +11,9 @@ after=$(size)
 # The old commit is replaced, so never push less than there was.
 if [ "$after" -le "$before" ]; then echo "Nothing new to save ($before -> $after bytes)"; exit 1; fi
 cd "$dir"
-git add history
+# Vercel publishes every branch it is told nothing about, and this one changes 96 times a day.
+echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+git add history vercel.json
 if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend -m 'Saved readings'; else git commit -q -m 'Saved readings'; fi
 git push -q --force origin HEAD:history
 echo "Saved: $before -> $after bytes"

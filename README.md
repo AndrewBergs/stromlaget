@@ -16,27 +16,29 @@ While the server runs it saves a line every 15 minutes to `data/history/`: link 
 
 ## Hosting for free
 
-Render runs the site. GitHub saves the history, because files on Render's free plan are lost at every restart.
+Vercel runs the site on its free Hobby plan, for personal, non-commercial use. GitHub saves the history, because Vercel keeps no files.
 
 1. Put this folder in a **public** repository on github.com. Scheduled jobs are free there without a monthly limit.
 2. In the repository: Actions, "Save history", Run workflow. It creates the `history` branch.
-3. On render.com: New, Blueprint, choose the repository. `render.yaml` holds all settings.
+3. On vercel.com: Add New, Project, import the repository, Deploy. `vercel.json` holds all settings.
 
 What to expect:
 
-- The site sleeps after 15 minutes without visitors and takes about a minute to wake. Returning visitors see their last saved copy meanwhile (`public/sw.js`). A second outside timer that opens `/icon.svg` every 10 minutes keeps it awake. That uses up to 744 of Render's 750 free hours a month, so it only works for one free service.
+- Vercel starts the site when someone visits (`api/index.js`), so the first page after a quiet spell takes a little longer. If the server is slow to answer, returning visitors see their last saved copy meanwhile (`public/sw.js`).
+- Every push to `main` goes live. The `history` branch carries its own `vercel.json` that turns publishing off, since it changes 96 times a day.
 - GitHub's own timer skips most starts (once in ten hours when measured), so an outside timer starts the job. It sends `POST https://api.github.com/repos/<owner>/<repo>/actions/workflows/history.yml/dispatches` every 15 minutes with the body `{"ref":"main"}` and a fine-grained key that has only Actions: read and write on this repository. The job stops being started when the key expires.
 - Frequency has no gaps as long as a job runs each hour.
-- Render runs the tests while building, and keeps the old version online if one fails. GitHub runs them on every push too.
+- Vercel runs the tests while building, and keeps the old version online if one fails. GitHub runs them on every push too.
 - The history job opens an issue in the repository when a source has been late or down for about three hours, or when `public/js/price.js` lacks the energy tax two weeks before a new year.
 - The map files are rebuilt on the 2nd of each month. A result that looks broken is not published.
 - GitHub turns scheduled jobs off in a public repository after 60 days without activity, and sends an email first. Open Actions and enable them again.
 
-`RECORD=0` is set on Render so that only GitHub saves readings. The site finds the history through `RENDER_GIT_REPO_SLUG`, which Render sets. Use `HISTORY_URL` to point it somewhere else.
+The site finds the history through the repository name that Vercel provides. Use `HISTORY_URL` to point it somewhere else. `render.yaml` runs the same site on Render.
 
 ## Layout
 
-- `server.js`: web server, security headers, JSON endpoints
+- `lib/app.js`: answers requests: pages, files, security headers, JSON endpoints
+- `server.js`, `api/index.js`: run it as an ordinary server, or on Vercel
 - `lib/sources.js`: fetches each source when a visitor needs it and keeps the last good answer
 - `lib/history.js`: saves readings and serves past days
 - `lib/derive.js`: turns raw data into figures; tested in `test/`
