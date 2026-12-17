@@ -43,7 +43,10 @@ The site finds the history through the repository name that Vercel provides. Use
 - `lib/history.js`: saves readings and serves past days
 - `lib/derive.js`: turns raw data into figures; tested in `test/`
 - `lib/pages.js`, `lib/prose.js`: pages and articles
-- `public/js/`: map, charts and shared text (`i18n.js`)
+- `public/js/home.js`: the map page; `map.js` draws the map, `labels.js` decides which labels fit, `place.js` and `replay.js` run the panel
+- `public/js/dash.js`, `plants.js`, `cuts.js`: one script per page
+- `public/js/parts.js`: markup that both the server and the browser write; `combobox.js`, `charts.js` and `i18n.js` (all text) are shared too
+- `public/site.css`: all styles; the rules behind them are in `design-system/stromlaget/MASTER.md`
 - `tools/refresh-map.mjs`: downloads and rebuilds the map files in `public/` and `data/plants.json`
 - `public/sw.js`: keeps a copy of the last visit in the browser
 - `tools/save-history.sh`, `tools/check-sources.mjs`: what the GitHub job runs

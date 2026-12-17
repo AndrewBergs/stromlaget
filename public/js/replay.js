@@ -66,7 +66,7 @@ export function setUpReplay({ lang, show, live, toggled }) {
   const open = (on) => {
     form.hidden = !on;
     btn.setAttribute('aria-pressed', on);
-    toggled();
+    toggled(on);
     if (on) {
       $('re-day').max = today();
       $('re-day').value ||= new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(Date.now() - 86_400_000);

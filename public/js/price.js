@@ -7,6 +7,11 @@ export const NORTH = 9.6;
 /** The city each price area is named after, when it is in one of those municipalities. */
 export const NORTH_ZONES = new Set(['SE1']);
 
+/** Fixed limits in öre per kWh, so that the map means the same thing from one day to the next. */
+export const PRICE_LIMITS = [50, 100, 200, 300];
+export const PRICE_COLORS = ['#1f3637', '#36423a', '#4f4e35', '#69592f', '#836a2b'];
+export const priceColor = (ore) => (ore == null ? '#18303a' : PRICE_COLORS[PRICE_LIMITS.filter((l) => ore >= l).length]);
+
 const year = (t) => new Intl.DateTimeFormat('en', { timeZone: 'Europe/Stockholm', year: 'numeric' }).format(t);
 
 /** Spot price with energy tax and 25% VAT. VAT is charged on the tax too. */

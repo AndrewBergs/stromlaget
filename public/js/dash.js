@@ -1,16 +1,34 @@
-import { COLORS, FUELS, TEXT, ZONES, formatters } from './i18n.js';
+import { COLORS, FUELS, TEXT, ZONES, formatters, summary } from './i18n.js';
 import { divergingBars, lineChart, niceTicks, stackedBars, table } from './charts.js';
 import { keepFresh } from './fresh.js';
+import { kpis, readings, refreshAges } from './parts.js';
+import { NORTH_ZONES, withTax } from './price.js';
 
 const lang = document.documentElement.lang;
 const T = TEXT[lang], D = T.dash, f = formatters(lang);
 const data = (id) => JSON.parse(document.getElementById(id).textContent);
 const part = (id) => { const s = document.getElementById(id); return { plot: s.querySelector('.plot'), tbl: s.querySelector('.tbl') }; };
-const missing = (id) => { part(id).plot.textContent = T.unavailable; document.querySelector(`#${id} details`).hidden = true; };
+const pay = document.getElementById('pay');
+try { pay.checked = localStorage.getItem('skatt') === '1'; } catch { /* storage is off */ }
+/** No figures from this source: say so, and offer a new try. */
+function missing(id) {
+  const box = part(id).plot, text = document.createElement('p'), again = document.createElement('button');
+  text.textContent = T.unavailable; again.type = 'button'; again.className = 'btn'; again.textContent = T.retry;
+  again.addEventListener('click', () => location.reload());
+  text.className = 'wait'; text.append(again);
+  box.replaceChildren(text);
+  document.querySelector(`#${id} details`).hidden = true;
+}
+const found = (id) => { document.querySelector(`#${id} details`).hidden = false; };
 const gw = (v) => `${f.num(v, 1)} GW`;
 
 function draw(snap, freq) {
-  const now = Date.now(), rows = snap.production;
+  const now = Date.now(), rows = snap.production, s0 = summary(snap, lang, now, false, pay.checked);
+  for (const s of document.querySelectorAll('.chart')) found(s.id);
+  document.getElementById('kpis').innerHTML = kpis(snap, lang, now);
+  document.getElementById('lead').textContent = [s0.detail, s0.gap].filter(Boolean).join(' ');
+  document.getElementById('price-note').textContent = pay.checked ? T.payNote : T.priceNote;
+  refreshAges(readings(snap, freq), lang);
   if (rows?.length > 1) {
     const s = part('c-supply');
     // Steadiest source at the bottom, so the others are read against a level base.
@@ -19,17 +37,17 @@ function draw(snap, freq) {
     table(s.tbl, [D.time, ...FUELS.map((k) => `${T.fuelShort[k]}, MW`)], rows.toReversed().map((r) => [f.time(r.t), ...FUELS.map((k) => f.num(r[k]))]));
 
     const n = part('c-net'), net = rows.map((r) => [r.t, r.netExport === null ? null : r.netExport / 1000]);
-    lineChart(n.plot, { lang, zero: true, fmt: gw, tickFmt: (v) => f.num(v), series: [{ key: 'net', label: D.net, color: '#edf3ee', points: net }] });
+    lineChart(n.plot, { lang, zero: true, fmt: gw, tickFmt: (v) => f.num(v, Number.isInteger(v) ? 0 : 1), series: [{ key: 'net', label: D.net, color: '#edf3ee', points: net }] });
     table(n.tbl, [D.time, `${D.net}, MW`, `${D.used}, MW`], rows.toReversed().map((r) => [f.time(r.t), r.netExport === null ? '–' : f.num(r.netExport), r.use === null ? '–' : f.num(r.use)]));
   } else { missing('c-supply'); missing('c-net'); }
 
   if (snap.prices) {
-    const p = part('c-price'), z = snap.prices.zones, vals = Object.values(z).flat().map((r) => r.ore);
+    const p = part('c-price'), z = pay.checked ? Object.fromEntries(Object.entries(snap.prices.zones).map(([id, l]) => [id, l.map((r) => ({ ...r, ore: withTax(r.ore, r.t, NORTH_ZONES.has(id)) }))])) : snap.prices.zones, vals = Object.values(z).flat().map((r) => r.ore);
     const ticks = niceTicks(Math.min(0, ...vals), Math.max(...vals), 3);
     const multi = document.createElement('div'); multi.className = 'multi';
     p.plot.replaceChildren(multi);
     for (const [id, list] of Object.entries(z)) {
-      const cell = document.createElement('div'), h = document.createElement('h4'), v = document.createElement('span'), c = document.createElement('div');
+      const cell = document.createElement('div'), h = document.createElement('h3'), v = document.createElement('span'), c = document.createElement('div');
       h.append(`${ZONES[id]} ${id}`);
       v.textContent = f.ore(list.find((r) => r.t <= now && now < r.end)?.ore ?? list.at(-1).ore);
       h.append(v); cell.append(h, c); multi.append(cell);
@@ -71,11 +89,18 @@ const areas = data('areas');
 let snap = data('snap'), freq = data('freq');
 draw(snap, freq);
 if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
-const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
-setInterval(async () => {
-  if (document.hidden || document.querySelector('.plot :focus, .plot:hover')) return;
-  try { [snap, freq] = await Promise.all([get('/api/snapshot'), get('/api/frequency')]); draw(snap, freq); } catch { /* keep the last drawing */ }
-}, 60_000);
-addEventListener('resize', () => snap.flows && draw(snap, freq));
-// The tiles are drawn by the server, so an old copy is loaded again as soon as the server answers.
-keepFresh({ lang, asOf: snap.generatedAt, onFresh: () => { location.reload(); return new Promise(() => {}); } });
+keepFresh({
+  lang, asOf: () => snap.generatedAt,
+  // Someone reading a value under the pointer keeps it until they let go.
+  busy: () => !!document.querySelector('.plot :focus, .plot:hover'),
+  async onFresh(next) {
+    const hz = await fetch('/api/frequency').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    snap = next; freq = hz ?? freq;
+    draw(snap, freq);
+  },
+});
+setInterval(() => refreshAges(readings(snap, freq), lang), 30_000);
+pay.addEventListener('change', () => {
+  try { localStorage.setItem('skatt', pay.checked ? '1' : '0'); } catch { /* storage is off */ }
+  draw(snap, freq);
+});
