@@ -77,6 +77,15 @@ test('both languages have the same texts', async () => {
   assert.deepEqual(keys(TEXT.sv), keys(TEXT.en));
 });
 
+test('the visit counter never gets what follows ? or #', async () => {
+  const calls = [];
+  Object.assign(globalThis, { window: { va: (...a) => calls.push(a) }, document: { createElement: () => ({}), head: { append() {} } } });
+  try { await import('../public/js/count.js'); } finally { delete globalThis.window; delete globalThis.document; }
+  const [, clean] = calls.find(([name]) => name === 'beforeSend');
+  assert.equal(clean({ type: 'pageview', url: 'https://x/#ort=Malung%2C+Dalarna' }).url, 'https://x/');
+  assert.equal(clean({ type: 'pageview', url: 'https://x/kraftverk?sok=abc&typ=vind#q' }).url, 'https://x/kraftverk');
+});
+
 test('energy colors are used for energy types only', () => {
   const css = fs.readFileSync(new URL('../public/site.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /#3987e5|#199e70|#9085e9|#d95926/i);

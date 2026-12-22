@@ -48,6 +48,7 @@ The site finds the history through the repository name that Vercel provides. Use
 - `public/js/parts.js`: markup that both the server and the browser write; `combobox.js`, `charts.js` and `i18n.js` (all text) are shared too
 - `public/site.css`: all styles; the rules behind them are in `design-system/stromlaget/MASTER.md`
 - `tools/refresh-map.mjs`: downloads and rebuilds the map files in `public/` and `data/plants.json`
+- `public/js/count.js`: counts visits with Vercel Web Analytics on the public site, by path only
 - `public/sw.js`: keeps a copy of the last visit in the browser
 - `tools/save-history.sh`, `tools/check-sources.mjs`: what the GitHub job runs
 - `tools/share-images.mjs`: draws the preview pictures for shared links

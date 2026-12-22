@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 
 test('pages and files are served even with every source down', async (t) => {
   const port = 20_000 + Math.floor(Math.random() * 20_000), base = `http://localhost:${port}`;
-  const p = spawn(process.execPath, ['--import', './tools/no-network.mjs', 'server.js'], { cwd: root, env: { PATH: process.env.PATH, PORT: port, RECORD: '0' }, stdio: ['ignore', 'pipe', 'ignore'] });
+  const p = spawn(process.execPath, ['--import', './tools/no-network.mjs', 'server.js'], { cwd: root, env: { PATH: process.env.PATH, PORT: port, RECORD: '0', VERCEL_ENV: 'production' }, stdio: ['ignore', 'pipe', 'ignore'] });
   t.after(() => p.kill());
   await once(p.stdout, 'data');
 
@@ -23,6 +23,7 @@ test('pages and files are served even with every source down', async (t) => {
     }
   }
   const home = await (await fetch(base)).text();
+  assert.match(home, /js\/count\.js/);
   const image = home.match(/og:image" content="([^"]+)"/)[1];
   assert.equal((await fetch(image)).headers.get('content-type'), 'image/png');
 
