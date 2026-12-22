@@ -33,7 +33,7 @@ What to expect:
 - The map files are rebuilt on the 2nd of each month. A result that looks broken is not published.
 - GitHub turns scheduled jobs off in a public repository after 60 days without activity, and sends an email first. Open Actions and enable them again.
 
-The site finds the history through the repository name that Vercel provides. Use `HISTORY_URL` to point it somewhere else. `render.yaml` runs the same site on Render.
+The site finds the history through the repository name that Vercel provides. Use `HISTORY_URL` to point it somewhere else.
 
 ## Layout
 
