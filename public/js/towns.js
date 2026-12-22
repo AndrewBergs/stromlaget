@@ -1,0 +1,4 @@
+// Towns with a page of their own under /elpris. Prices are the same in a whole price area, so a page for
+// every place would mostly repeat itself. These are the larger towns, without districts and suburbs.
+export const TOWNS = ['Stockholm', 'Göteborg', 'Malmö', 'Uppsala', 'Västerås', 'Örebro', 'Linköping', 'Helsingborg', 'Jönköping', 'Norrköping', 'Lund', 'Umeå', 'Gävle', 'Borås', 'Södertälje', 'Eskilstuna', 'Halmstad', 'Växjö', 'Karlstad', 'Sundsvall', 'Östersund', 'Trollhättan', 'Luleå', 'Kalmar', 'Falun', 'Karlskrona', 'Kristianstad', 'Skövde', 'Skellefteå', 'Uddevalla', 'Borlänge', 'Varberg', 'Nyköping', 'Örnsköldsvik', 'Visby', 'Lidköping', 'Motala', 'Enköping', 'Piteå', 'Trelleborg', 'Ängelholm', 'Karlskoga', 'Alingsås', 'Norrtälje', 'Falkenberg', 'Hudiksvall', 'Kiruna', 'Västervik', 'Härnösand', 'Boden'];
+export const slugOf = (name) => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');

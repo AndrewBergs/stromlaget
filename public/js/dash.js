@@ -1,7 +1,7 @@
 import { COLORS, FUELS, TEXT, ZONES, formatters, summary } from './i18n.js';
 import { divergingBars, lineChart, niceTicks, stackedBars, table } from './charts.js';
 import { keepFresh } from './fresh.js';
-import { kpis, readings, refreshAges } from './parts.js';
+import { kpis, readings, refreshAges, tomorrowHtml } from './parts.js';
 import { NORTH_ZONES, withTax } from './price.js';
 
 const lang = document.documentElement.lang;
@@ -24,7 +24,8 @@ const gw = (v) => `${f.num(v, 1)} GW`;
 
 function draw(snap, freq) {
   const now = Date.now(), rows = snap.production, s0 = summary(snap, lang, now, false, pay.checked);
-  for (const s of document.querySelectorAll('.chart')) found(s.id);
+  for (const s of document.querySelectorAll('.chart:has(details)')) found(s.id);
+  document.getElementById('tomorrow').innerHTML = tomorrowHtml(snap, lang, { now, pay: pay.checked });
   document.getElementById('kpis').innerHTML = kpis(snap, lang, now);
   document.getElementById('lead').textContent = [s0.detail, s0.gap].filter(Boolean).join(' ');
   document.getElementById('price-note').textContent = pay.checked ? T.payNote : T.priceNote;

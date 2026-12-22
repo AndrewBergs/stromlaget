@@ -1,7 +1,8 @@
 // Small pieces of markup that the server writes first and the browser then keeps up to date.
 // Everything in them is our own text and numbers, never anything a visitor has typed.
 import { TEXT, ZONES, formatters } from './i18n.js';
-import { PRICE_COLORS, PRICE_LIMITS, priceColor } from './price.js';
+import { NORTH_ZONES, PRICE_COLORS, PRICE_LIMITS, priceColor, withTax } from './price.js';
+import { dayMean, stretches } from './stretch.js';
 
 const MIN = 60_000;
 
@@ -109,4 +110,38 @@ export function cutFlow(snap, lang, now = Date.now()) {
     return `<li class="cut"><svg viewBox="0 0 48 56" width="48" height="56" stroke="currentColor" fill="none" aria-hidden="true">${arrow}</svg><span><b>${mw === null ? T.unavailable : f.power(mw)}</b><small>${T.flow.cut(n)}${mw === null ? '' : `, ${mw < 0 ? T.north : T.south}`}</small></span></li>`;
   };
   return Object.keys(ZONES).flatMap((z, i) => [area(z), ...(CUTS[i] ? [cut(CUTS[i])] : [])]).join('');
+}
+
+// ---- Tomorrow
+
+const taxed = (rows, zone, pay) => (pay ? rows.map((r) => ({ ...r, ore: withTax(r.ore, r.t, NORTH_ZONES.has(zone)) })) : rows);
+
+/** 1 when tomorrow is clearly dearer than today, -1 when clearly cheaper, 0 when about the same. */
+export const compareDays = (today, next) => (Math.abs(next - today) < Math.max(3, Math.abs(today) * 0.05) ? 0 : Math.sign(next - today));
+
+/** Tomorrow's average in each area next to today's, or when to expect it. Takes the same room either way. */
+export function tomorrowHtml(snap, lang, { now = Date.now(), pay = false } = {}) {
+  const T = TEXT[lang], M = T.tomorrow, f = formatters(lang), next = snap.prices?.tomorrow;
+  if (!snap.prices) return `<p>${T.unavailable}</p>`;
+  if (!next) {
+    const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', hour: '2-digit', hourCycle: 'h23' }).format(now));
+    return `<p>${hour < 14 ? M.wait : M.late}</p>`;
+  }
+  const rows = Object.keys(ZONES).map((z) => {
+    const a = dayMean(taxed(snap.prices.zones[z], z, pay)), b = dayMean(taxed(next[z], z, pay));
+    return { z, a, b, way: compareDays(a, b), low: stretches(next[z], 0, 3)?.low };
+  });
+  const names = (way) => new Intl.ListFormat(T.locale).format(rows.filter((r) => r.way === way).map((r) => ZONES[r.z]));
+  const all = rows.every((r) => r.way === rows[0].way) ? rows[0].way : null;
+  const line = all === 0 ? M.same : all ? M.all(all < 0 ? M.less : M.more) : M.some(names(-1), names(1));
+  return `<p>${line}</p><ul class="days">${rows.map((r) => `<li><span>${ZONES[r.z]} <small>${r.z}</small></span><b>${f.ore(r.b)}</b><span class="level">${ICON.level[r.way + 2]}${r.way ? (r.way < 0 ? M.down : M.up)(f.ore(Math.abs(r.b - r.a))) : M.flat}</span><small>${r.low ? M.best(f.time(r.low.from), f.time(r.low.to)) : ''}</small></li>`).join('')}</ul>`;
+}
+
+/** The mean price of each hour, today and tomorrow, as table rows. */
+export function hoursHtml(today, next, lang, north, pay) {
+  const T = TEXT[lang], M = T.tomorrow, f = formatters(lang);
+  const byHour = (rows) => { const m = new Map(); for (const r of rows ?? []) { const h = f.time(r.t).slice(0, 2); m.set(h, [...(m.get(h) ?? []), r]); } return m; };
+  const a = byHour(today), b = byHour(next), sep = f.time(0).slice(2, 3);
+  const cell = (rows) => `<td>${rows ? f.num(dayMean(pay ? rows.map((r) => ({ ...r, ore: withTax(r.ore, r.t, north) })) : rows)) : '–'}</td>`;
+  return `<table><thead><tr><th scope="col">${M.hour}</th><th scope="col">${M.today}</th><th scope="col">${M.short}</th></tr></thead><tbody>${[...new Set([...a.keys(), ...b.keys()])].sort().map((h) => `<tr><th scope="row">${h}${sep}00</th>${cell(a.get(h))}${cell(b.get(h))}</tr>`).join('')}</tbody></table>`;
 }

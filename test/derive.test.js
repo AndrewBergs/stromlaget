@@ -17,6 +17,19 @@ test('drops consumption and net export while cross-border readings are missing',
   assert.equal(pts[3].total, 23913);
 });
 
+test('drops the flat reading that stands in for missing cross-border data, however small the fall', () => {
+  const day = (...nets) => svk(nets.map((n) => [21000, 5000, 9000, 6000, 1000, 21000 - n, n]));
+  const net = (raw, live) => parseProduction(raw, live).map((p) => p.netExport);
+  // 22 December 2026, 07:30 to 08:30.
+  assert.deepEqual(net(day(3108, 2875, -298, -297, -296), 2249), [3108, 2875, null, null, null]);
+  // 17 December 2026: a fall of less than 3,000 MW used to get through.
+  assert.deepEqual(net(day(2600, 2500, -300, -301), 1600), [2600, 2500, null, null]);
+  assert.deepEqual(parseProduction(day(2500, -300), 1600).map((p) => p.use), [18500, null]);
+  // Exchange that really falls to the same level, a little at a time, is kept.
+  assert.deepEqual(net(day(500, 250, 20, -180, -310), -500), [500, 250, 20, -180, -310]);
+  assert.deepEqual(net(day(900, -310), -350), [900, -310]);
+});
+
 test('accepts a real swing that the live flows agree with', () => {
   const pts = parseProduction(svk([[20000, 5000, 9000, 5000, 1000, 15000, 5000], [20000, 5000, 9000, 5000, 1000, 19500, 500]]), 400);
   assert.equal(pts[1].netExport, 500);
@@ -92,7 +105,8 @@ test('gives only the sum while a reactor is climbing after a stop', () => {
 
 const { archiveDay, dayStart, settledDay } = await import('../lib/derive.js');
 const { validDay } = await import('../lib/history.js');
-const { findPlace, stretches } = await import('../public/js/place.js');
+const { findPlace } = await import('../public/js/place.js');
+const { stretches } = await import('../public/js/stretch.js');
 const { frameAt } = await import('../public/js/replay.js');
 
 test('reads an archived day: fuels grouped, shares ignored, import turned into negative export', () => {

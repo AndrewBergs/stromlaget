@@ -101,14 +101,15 @@ h1 em { font-style: normal; white-space: nowrap; }
 /* Your area: the answer first, the rest behind one line. */
 #place { border: 0; padding: 0; }
 #place-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1); align-items: end; }
-#place-out { display: grid; gap: 12px; } #place-out:empty { display: none; } .has-place #place-out:empty { display: block; min-height: 580px; } .has-place.has-tax #place-out:empty { min-height: 600px; }
-#place-out h3 { font-size: var(--t4); line-height: 1.75rem; } #place-out h3 + .note { margin-top: -12px; } #place-out .note:empty, #place-out .level:empty { display: none; }
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#place-out { display: grid; gap: 12px; } #place-out:empty { display: none; } .has-place #place-out:empty { display: block; min-height: 772px; } .has-place.has-tax #place-out:empty { min-height: 792px; }
+#place-out h3 { font-size: var(--t4); line-height: 1.75rem; } #place-out h3 + .note { margin-top: -12px; } #place-out .note:empty { display: none; } #place-out > .level { min-height: 1.25rem; }
+.trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr)); }
 .trio > div + div { border-left: 1px solid var(--line); padding-left: 12px; }
 .trio dt { font-size: var(--t2); line-height: 1.25rem; color: var(--soft); } .trio dd { white-space: nowrap; } .trio dt + dd { font-size: var(--t4); line-height: 1.75rem; font-weight: 600; letter-spacing: -.01em; }
 .trio .note { min-height: 20px; }
-#place-out details { display: grid; } #place-out details > * + * { margin-top: var(--s1); }
-.pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--t2); }
+#place-out details { display: grid; } #place-out details > a { display: inline-flex; align-items: center; min-height: 44px; } #place-out details > * + * { margin-top: var(--s1); }
+.run { display: grid; gap: 12px; } .run-in { display: flex; flex-wrap: wrap; gap: var(--s1); } .run-in label { flex: 0 0 4.625rem; font-size: var(--t2); line-height: 1.25rem; color: var(--soft); display: grid; gap: 4px; } .run-in label:first-child { flex: 1 1 8rem; } .run-in :is(select, input) { width: 100%; min-width: 0; } .run-in input { padding: 0 8px; }
+.run-out { display: grid; grid-template-columns: 1fr 1fr; min-height: 3rem; } .run-out > div + div:not(.only) { border-left: 1px solid var(--line); padding-left: 12px; } .run-out .only { grid-column: 1 / -1; } .run-out dt { font-size: var(--t2); line-height: 1.25rem; color: var(--soft); } .run-out dd { font-size: var(--t4); line-height: 1.75rem; font-weight: 600; letter-spacing: -.01em; }
 
 .is-map .top { position: sticky; top: 0; background: var(--bg); z-index: 6; height: 61px; }
 .mapwrap { position: sticky; top: 61px; height: calc(100vh - 61px); height: calc(100dvh - 61px); border-left: 1px solid var(--line); overflow: hidden; --under: 0px; }
@@ -181,13 +182,17 @@ h1 em { font-style: normal; white-space: nowrap; }
 .tip div { display: flex; gap: 8px; align-items: center; } .tip i { width: 12px; height: 4px; border-radius: 2px; }
 .tip span { color: var(--soft); }
 details summary { cursor: pointer; color: var(--soft); font-size: var(--t2); line-height: 1.25rem; padding: 12px 0; width: fit-content; } details summary:hover { color: var(--ink); }
-.tbl { overflow: auto; max-height: 320px; }
+.tbl { overflow: auto; max-height: 320px; } .tbl thead th:not(:first-child) { text-align: right; }
 .stack { display: grid; grid-template-columns: max-content 1fr max-content; gap: 8px var(--s2); align-items: center; font-size: var(--t2); }
 .stack b { text-align: right; font-weight: 500; }
 table { border-collapse: collapse; width: 100%; font-size: var(--t2); line-height: 1.25rem; }
 th, td { text-align: left; padding: 12px var(--s2) 12px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
 thead th { color: var(--soft); }
 .n, .tbl td { text-align: right; white-space: nowrap; }
+
+/* Tomorrow, and the pages for towns */
+#tomorrow { min-height: 196px; display: grid; gap: 12px; align-content: start; } .days { border-bottom: 1px solid var(--line); } .days li { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1.2fr) minmax(0, 1.2fr); gap: 0 var(--s2); align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); } .days b { text-align: right; } .days .level .ico { align-self: center; }
+.town #ahead { min-height: 104px; display: grid; gap: 4px; align-content: start; } .town .trio { max-width: 640px; } .town .level { min-height: 1.25rem; } .town #run, .town .near { max-width: 560px; } .town #run { min-height: 188px; } .rows.near li { grid-template-columns: 12px minmax(0, 1fr) auto; } .near a { display: inline-flex; align-items: center; min-height: 44px; } .head h2 .key { margin-right: 8px; border: 1px solid var(--edge); }
 
 /* Power plants */
 .filters, #more { display: flex; flex-wrap: wrap; gap: var(--s1) 12px; align-items: center; } .filters > .inp { flex: 0 1 260px; }
@@ -207,7 +212,7 @@ thead th { color: var(--soft); }
 .facts-side { display: grid; gap: var(--s3); align-content: start; } .where { width: 100%; height: auto; }
 .meter { height: 16px; border: 1px solid var(--edge); border-radius: 4px; padding: 2px; max-width: 480px; background: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 7px); } .meter i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
 .facts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); } .facts dt { color: var(--soft); font-size: var(--t2); line-height: 1.25rem; }
-.links { columns: 2; } .links li { break-inside: avoid; } .links a { display: inline-flex; align-items: center; min-height: 44px; } .outs li { padding: 4px 0; }
+.links { columns: 2; } .links li { break-inside: avoid; } .links a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } .page:not(.plant) .links { columns: 4; } .outs li { padding: 4px 0; }
 
 /* Data sources, About and Bottlenecks */
 .st .ico { margin-right: 4px; } .st-late .ico { color: var(--accent); } .st-down .ico { color: var(--error); } .sources a { display: inline-block; min-width: 44px; padding: 12px 0; margin: -12px 0; }
@@ -257,7 +262,8 @@ thead th { color: var(--soft); }
   .two { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } .multi { grid-template-columns: 1fr 1fr; gap: var(--s2); }
   #c-price .plot { min-height: 440px; }
   .stack { grid-template-columns: 88px 1fr max-content; gap: 8px 12px; }
-  .links { columns: 1; }
+  .links { columns: 1; } .page:not(.plant) .links { columns: 2 8rem; }
+  .days li { grid-template-columns: minmax(0, 1fr) auto; } .days small:last-child { text-align: right; } #tomorrow { min-height: 292px; }
   /* Two lines per plant: name and capacity, then the rest. */
   .filters { display: grid; grid-template-columns: auto minmax(0, 1fr); } .filters > .inp, #more { grid-column: 1 / -1; } .sortby.phone { display: block; grid-row: 2; grid-column: 2; } .sortby select, #zone { width: 100%; } #morebtn { grid-row: 2; }
   #more { display: none; } .filters.open #more { display: grid; gap: var(--s1); } #more .seg button { flex: 1; justify-content: center; padding: 0 4px; }

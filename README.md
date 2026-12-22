@@ -46,12 +46,14 @@ The site finds the history through the repository name that Vercel provides. Use
 - `public/js/home.js`: the map page; `map.js` draws the map, `labels.js` decides which labels fit, `place.js` and `replay.js` run the panel
 - `public/js/dash.js`, `plants.js`, `cuts.js`: one script per page
 - `public/js/parts.js`: markup that both the server and the browser write; `combobox.js`, `charts.js` and `i18n.js` (all text) are shared too
+- `public/js/town.js`, `towns.js`, `run.js`, `stretch.js`: the pages under `/elpris`, the list of towns, what it costs to run something, and sums over prices
 - `public/site.css`: all styles; the rules behind them are in `design-system/stromlaget/MASTER.md`
 - `tools/refresh-map.mjs`: downloads and rebuilds the map files in `public/` and `data/plants.json`
 - `public/js/count.js`: counts visits with Vercel Web Analytics on the public site, by path only
 - `public/sw.js`: keeps a copy of the last visit in the browser
 - `tools/save-history.sh`, `tools/check-sources.mjs`: what the GitHub job runs
-- `tools/share-images.mjs`: draws the preview pictures for shared links
+- `tools/share-images.mjs`: draws the preview pictures without figures, used when prices are missing
+- `lib/picture.js`: draws the day's picture with prices, from the layers in `public/share/` that `tools/share-day.mjs` makes. Run that tool again if the map or the words change.
 
 ## Before publishing
 

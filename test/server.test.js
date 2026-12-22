@@ -12,7 +12,7 @@ test('pages and files are served even with every source down', async (t) => {
   t.after(() => p.kill());
   await once(p.stdout, 'data');
 
-  for (const path of ['/', '/en', '/oversikt', '/en/oversikt', '/kraftverk', '/kraftverk/forsmarks-karnkraftverk', '/snitten', '/datakallor', '/om']) {
+  for (const path of ['/', '/en', '/oversikt', '/en/oversikt', '/kraftverk', '/kraftverk/forsmarks-karnkraftverk', '/snitten', '/elpris', '/elpris/orebro', '/en/elpris/umea', '/datakallor', '/om']) {
     const r = await fetch(base + path), html = await r.text();
     assert.equal(r.status, 200, path);
     assert.doesNotMatch(html.replace(/<script type="application\/json".*?<\/script>/gs, ''), /\bNaN\b|undefined|\[object/, path);
@@ -35,5 +35,7 @@ test('pages and files are served even with every source down', async (t) => {
   assert.equal(old.status, 200);
   assert.doesNotMatch(old.headers.get('cache-control'), /immutable/);
   assert.equal((await fetch(`${base}/v/0000000000/../../server.js`)).status, 404);
-  assert.equal((await fetch(`${base}/finns-inte`)).status, 404);
+  for (const path of ['/finns-inte', '/elpris/finns-inte', '/elpris/__proto__']) assert.equal((await fetch(base + path)).status, 404);
+  const map = await (await fetch(`${base}/sitemap.xml`)).text();
+  assert.match(map, /\/elpris\/orebro</);
 });

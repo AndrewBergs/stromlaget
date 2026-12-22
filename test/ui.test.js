@@ -6,6 +6,11 @@ import { cutFlow, kpis, stamp } from '../public/js/parts.js';
 import { findPlace, suggestPlaces } from '../public/js/place.js';
 import { filterPlants, readFilters, writeFilters } from '../public/js/plants.js';
 import { PRICE_COLORS, priceColor } from '../public/js/price.js';
+import { dayPicture } from '../lib/picture.js';
+import { compareDays, tomorrowHtml } from '../public/js/parts.js';
+import { runCost } from '../public/js/run.js';
+import { TOWNS, slugOf } from '../public/js/towns.js';
+import { kmBetween } from '../public/js/stretch.js';
 
 const now = Date.parse('2026-12-17T12:00:00Z'), min = 60_000;
 
@@ -84,6 +89,49 @@ test('the visit counter never gets what follows ? or #', async () => {
   const [, clean] = calls.find(([name]) => name === 'beforeSend');
   assert.equal(clean({ type: 'pageview', url: 'https://x/#ort=Malung%2C+Dalarna' }).url, 'https://x/');
   assert.equal(clean({ type: 'pageview', url: 'https://x/kraftverk?sok=abc&typ=vind#q' }).url, 'https://x/kraftverk');
+});
+
+const day = (start, ore) => Array.from({ length: 96 }, (_, i) => ({ t: start + i * 15 * min, end: start + (i + 1) * 15 * min, ore: typeof ore === 'function' ? ore(i / 4) : ore }));
+const midnight = Date.parse('2026-12-16T23:00:00Z');
+
+test('says what a run costs now and at the best time, in kronor with tax', () => {
+  const rows = day(midnight, (h) => (h >= 20 && h < 23 ? 50 : 150));
+  // (150 + 36) x 1.25 = 232.5 öre, and (50 + 36) x 1.25 = 107.5 öre.
+  const c = runCost(rows, now, { kwh: 2, hours: 1.5 }, false);
+  assert.deepEqual([c.now, c.best, c.from, c.wait], [4.65, 2.15, midnight + 20 * 60 * min, true]);
+  assert.equal(runCost(rows, now, { kwh: 2, hours: 1.5 }, true).now, 4.41);
+  assert.equal(runCost(day(midnight, 100), now, { kwh: 1, hours: 2 }, false).wait, false);
+  assert.equal(runCost(rows, now, { kwh: 1, hours: 12 }, false), null);
+});
+
+test('compares tomorrow with today, and says when prices are on their way', () => {
+  const zones = (a, b, c, d) => ({ SE1: day(midnight, a), SE2: day(midnight, b), SE3: day(midnight, c), SE4: day(midnight, d) });
+  const text = (tomorrow, at = now) => tomorrowHtml({ prices: { zones: zones(100, 100, 100, 100), tomorrow } }, 'sv', { now: at }).replace(/<[^>]+>/g, ' ');
+  assert.match(text(null, now - 3 * 60 * min), /omkring kl\. 13/);
+  assert.match(text(null, now + 3 * 60 * min), /inte kommit än/);
+  assert.match(text(zones(80, 80, 101, 130)), /billigare i Luleå och Sundsvall och dyrare i Malmö/);
+  assert.match(text(zones(50, 60, 70, 80)), /billigare i hela landet/);
+  assert.equal(compareDays(2, 4), 0);
+});
+
+test('every town with a page exists, has its own address and is not a suburb of another', () => {
+  const places = JSON.parse(fs.readFileSync(new URL('../public/places.json', import.meta.url), 'utf8'));
+  const found = TOWNS.map((n) => places.filter((p) => p[0] === n).sort((a, b) => b[6].length - a[6].length)[0]);
+  assert.equal(TOWNS.length, 50);
+  assert.ok(found.every(Boolean));
+  assert.equal(new Set(TOWNS.map(slugOf)).size, 50);
+  for (const [i, a] of found.entries()) for (const b of found.slice(i + 1)) assert.ok(kmBetween({ lat: a[2], lon: a[3] }, { lat: b[2], lon: b[3] }) > 14, `${a[0]} ${b[0]}`);
+});
+
+test('draws the picture of the day as a whole PNG with the right colors', async () => {
+  const { inflateSync } = await import('node:zlib');
+  const png = dayPicture({ SE1: day(midnight, 20), SE2: day(midnight, 20), SE3: day(midnight, 20), SE4: day(midnight, 350) }, 'sv');
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  const size = png.readUInt32BE(33), raw = inflateSync(png.subarray(41, 41 + size));
+  const pixel = (x, y) => { const p = [0, 0, 0]; for (let i = 0; i <= x; i++) for (let c = 0; c < 3; c++) p[c] = (p[c] + raw[y * 3601 + 1 + i * 3 + c]) & 255; return `#${Buffer.from(p).toString('hex')}`; };
+  assert.equal(pixel(910, 80), PRICE_COLORS[0]);
+  assert.equal(pixel(800, 575), PRICE_COLORS[4]);
 });
 
 test('energy colors are used for energy types only', () => {

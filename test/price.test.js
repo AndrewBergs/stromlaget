@@ -6,7 +6,7 @@ import path from 'node:path';
 import { against, withTax } from '../public/js/price.js';
 import { dayAverages, daysBefore, sourceAlerts, usualPrices } from '../lib/derive.js';
 import { summary } from '../public/js/i18n.js';
-import { stretches } from '../public/js/place.js';
+import { stretches } from '../public/js/stretch.js';
 import { link, readLink } from '../public/js/share.js';
 
 test('adds energy tax, then VAT on both, with the year taken in Stockholm', () => {
