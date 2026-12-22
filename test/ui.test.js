@@ -32,6 +32,12 @@ test('marks a reading as delayed only past its limit, and says how old it is', (
   assert.match(stamp(now - 95 * min, 'en', { now, limit: 90 }), /<svg.*Delayed/);
 });
 
+test('consumption that is two hours old is normal, not delayed', () => {
+  const at = (m) => kpis({ production: [{ t: now - (m + 180) * min, total: 20000, use: 17000, netExport: 3000 }, { t: now - m * min, total: 21000, use: 18000, netExport: 3000 }, { t: now - 30 * min, total: 21000, use: null, netExport: null }], flows: null, carbon: null }, 'sv', now);
+  assert.doesNotMatch(at(120), /Försenad/);
+  assert.match(at(155), /Försenad/);
+});
+
 test('the four key figures keep their order and stand up to missing data', () => {
   const point = (m, total) => ({ t: now - m * min, total, use: total - 1000, netExport: 1000 });
   const html = kpis({ production: [point(200, 20000), point(20, 21000)], flows: null, carbon: null }, 'sv', now);

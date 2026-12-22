@@ -18,8 +18,11 @@ export const ICON = {
   level: ['<path d="m4 3.5 4 4 4-4M4 8.5l4 4 4-4"/>', '<path d="m4 6 4 4 4-4"/>', '<path d="M3.5 8h9"/>', '<path d="m4 10 4-4 4 4"/>', '<path d="m4 7.5 4-4 4 4M4 12.5l4-4 4 4"/>'].map((b) => svg(b)),
 };
 
-/** After how many minutes each reading counts as delayed. Production normally runs 30 to 90 minutes late. */
-export const LATE = { production: 90, use: 90, flows: 15, freq: 5, cuts: 45 };
+/**
+ * After how many minutes each reading counts as delayed. Production normally runs 30 to 90 minutes late.
+ * Consumption waits for cross-border readings, which come an hour at a time: up to two hours old is normal.
+ */
+export const LATE = { production: 90, use: 150, flows: 15, freq: 5, cuts: 45 };
 
 export function agoText(t, lang, now = Date.now()) {
   const A = TEXT[lang].age, m = Math.max(0, Math.round((now - t) / MIN));
