@@ -36,6 +36,11 @@ test('pages and files are served even with every source down', async (t) => {
   assert.doesNotMatch(old.headers.get('cache-control'), /immutable/);
   assert.equal((await fetch(`${base}/v/0000000000/../../server.js`)).status, 404);
   for (const path of ['/finns-inte', '/elpris/finns-inte', '/elpris/__proto__']) assert.equal((await fetch(base + path)).status, 404);
+  for (const path of ['/%5Cexample.com/', '/%09/example.com/', '/%2F%2Fexample.com/', '/%0d%0aX-Bad:1/', '/om/']) {
+    const r = await fetch(base + path, { redirect: 'manual' });
+    assert.equal(r.status, 301, path);
+    assert.equal(new URL(r.headers.get('location'), base).origin, base, path);
+  }
   const map = await (await fetch(`${base}/sitemap.xml`)).text();
   assert.match(map, /\/elpris\/orebro</);
 });
