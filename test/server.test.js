@@ -41,6 +41,12 @@ test('pages and files are served even with every source down', async (t) => {
     assert.equal(r.status, 301, path);
     assert.equal(new URL(r.headers.get('location'), base).origin, base, path);
   }
+  const facts = async (path) => JSON.parse((await (await fetch(base + path)).text()).match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1] ?? 'null');
+  assert.equal((await facts('/')).name, 'Strömläget');
+  assert.equal(await facts('/en'), null);
+  for (const [path, all] of [['/elpris/orebro', '/elpris'], ['/en/elpris/umea', '/en/elpris'], ['/kraftverk/forsmarks-karnkraftverk', '/kraftverk']]) {
+    assert.deepEqual((await facts(path)).itemListElement.map((x) => new URL(x.item).pathname), [all, path]);
+  }
   const map = await (await fetch(`${base}/sitemap.xml`)).text();
   assert.match(map, /\/elpris\/orebro</);
 });

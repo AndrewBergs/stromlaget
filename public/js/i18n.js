@@ -60,7 +60,7 @@ const sv = {
   plants: { title: 'Sveriges kraftverk', desc: 'Kraftverk på minst 30 MW, med effekt, elområde och anmälda avbrott.', name: 'Namn', full: 'Inget', count: (n) => `${n} kraftverk på minst 30 MW, enligt OpenStreetMap.`,
     search: 'Sök namn', type: 'Kraftslag', all: 'Alla elområden', only: 'Bara ur drift', filter: (n) => (n ? `Filter (${n})` : 'Filter'), sort: 'Sortera', shown: (n, of) => `Visar ${n} av ${of}`, clear: 'Rensa filter', none: 'Inget kraftverk passar filtren. Ta bort något av dem.', noName: 'Inget kraftverk med det namnet. Listan har bara kraftverk på minst 30 MW.',
     sorts: { mw: 'Störst effekt', name: 'Namn A–Ö', zone: 'Elområde', out: 'Mest ur drift' } },
-  plant: { desc: (p) => `${p.name}: ${p.mw} MW i elområde ${p.zone}. Effekt och anmälda avbrott just nu.`, all: 'Alla kraftverk', onMap: 'Visa på kartan', available: 'Tillgängligt', of: (a, b) => `${a} av ${b} MW`, where: (name, z) => `${name} på en karta över Sveriges elområden, i ${z}`, more: (fuel, z) => `${fuel} i ${z}` },
+  plant: { pageTitle: (name, mw) => `${name}, ${mw} MW`, desc: (p) => `${p.name}: ${p.mw} MW i elområde ${p.zone}. Effekt och anmälda avbrott just nu.`, all: 'Alla kraftverk', onMap: 'Visa på kartan', available: 'Tillgängligt', of: (a, b) => `${a} av ${b} MW`, where: (name, z) => `${name} på en karta över Sveriges elområden, i ${z}`, more: (fuel, z) => `${fuel} i ${z}` },
   status: {
     title: 'Datakällor', desc: 'Vilka datakällor som är uppdaterade just nu.', allOk: 'Alla datakällor är uppdaterade', some: (n, of) => `${n} av ${of} datakällor är försenade eller nere`,
     source: 'Källa', data: 'Data', state: 'Läge', newest: 'Senaste data', ok: 'Uppdaterad', lateS: 'Försenad', down: 'Nere',
@@ -68,7 +68,7 @@ const sv = {
   },
   notFound: { title: 'Sidan finns inte', body: 'Adressen leder ingenstans. Kartan finns kvar.', back: 'Till kartan' },
   desc: 'Karta över Sveriges el just nu: var den görs, vart den går och vad den kostar i varje elområde.',
-  title: 'Sveriges el just nu',
+  title: 'Sveriges el just nu', pageTitle: 'Sveriges el just nu: karta och elpris',
   foot: 'Fristående från Svenska kraftnät och övriga datakällor',
   skip: 'Hoppa till innehållet',
   past: {
@@ -96,8 +96,8 @@ const sv = {
     down: (v) => `${v} lägre`, up: (v) => `${v} högre`, flat: 'ungefär som i dag', best: (a, b) => `Billigast ${a}–${b}`, short: 'I morgon', today: 'I dag', hour: 'Timme',
   },
   town: {
-    index: 'Elpris i dag på din ort', indexDesc: 'Elpriset just nu och i morgon i 50 svenska städer, med billigaste och dyraste tid.', indexLead: 'Priset är detsamma i ett helt elområde. Välj en ort för billigaste tid, elpriset i morgon och strömavbrott i närheten.', all: 'Elpris på alla orter',
-    title: (n) => `Elpris i ${n} i dag`, desc: (n, z) => `Elpriset i ${n} (${z}) just nu, timme för timme och i morgon. Se billigaste tid att ladda bilen, tvätta och diska.`,
+    index: 'Elpris i dag på din ort', indexTitle: 'Elpris i dag och i morgon på din ort', indexDesc: 'Elpriset just nu och i morgon i 50 svenska städer, med billigaste och dyraste tid.', indexLead: 'Priset är detsamma i ett helt elområde. Välj en ort för billigaste tid, elpriset i morgon och strömavbrott i närheten.', all: 'Elpris på alla orter',
+    title: (n) => `Elpris i ${n} i dag`, pageTitle: (n) => `Elpris i ${n} i dag och i morgon`, desc: (n, z) => `Elpriset i ${n} (${z}) just nu, timme för timme och i morgon. Se billigaste tid att ladda bilen, tvätta och diska.`,
     lead: (n, z, city) => `${n} ligger i elområde ${z}, ${city}.`, now: (p) => `Just nu kostar elen ${p} per kWh.`, avg: (p) => `Snittet för hela dagen är ${p}.`, none: 'Priset går inte att visa just nu.',
     run: 'Bästa tid att köra', hours: 'Timme för timme', chart: 'Elpris i dag och i morgon', near: 'I närheten', plants: 'Större kraftverk inom 100 km', km: (n) => `${n} km bort`, map: 'Visa orten på kartan', others: (z) => `Fler orter i ${z}`, more: (n) => `Elpris i ${n}: i dag, i morgon och timme för timme`,
   },
@@ -158,7 +158,7 @@ const en = {
   plants: { title: 'Sweden’s power plants', desc: 'Plants of 30 MW and up, with capacity, price area and reported outages.', name: 'Name', full: 'None', count: (n) => `${n} plants of at least 30 MW, from OpenStreetMap.`,
     search: 'Search by name', type: 'Energy source', all: 'All price areas', only: 'Out of service only', filter: (n) => (n ? `Filters (${n})` : 'Filters'), sort: 'Sort by', shown: (n, of) => `Showing ${n} of ${of}`, clear: 'Clear filters', none: 'No plant matches these filters. Remove one of them.', noName: 'No plant by that name. The list only has plants of 30 MW and up.',
     sorts: { mw: 'Largest capacity', name: 'Name A–Z', zone: 'Price area', out: 'Most out of service' } },
-  plant: { desc: (p) => `${p.name}: ${p.mw} MW in price area ${p.zone}. Capacity and reported outages right now.`, all: 'All plants', onMap: 'Show on the map', available: 'Available', of: (a, b) => `${a} of ${b} MW`, where: (name, z) => `${name} on a map of Sweden’s price areas, in ${z}`, more: (fuel, z) => `${fuel} in ${z}` },
+  plant: { pageTitle: (name, mw) => `${name}, ${mw} MW power plant`, desc: (p) => `${p.name}: ${p.mw} MW in price area ${p.zone}. Capacity and reported outages right now.`, all: 'All plants', onMap: 'Show on the map', available: 'Available', of: (a, b) => `${a} of ${b} MW`, where: (name, z) => `${name} on a map of Sweden’s price areas, in ${z}`, more: (fuel, z) => `${fuel} in ${z}` },
   status: {
     title: 'Data sources', desc: 'Which data sources are up to date right now.', allOk: 'Every data source is up to date', some: (n, of) => `${n} of ${of} data sources are late or down`,
     source: 'Source', data: 'Data', state: 'State', newest: 'Newest data', ok: 'Up to date', lateS: 'Late', down: 'Down',
@@ -166,7 +166,7 @@ const en = {
   },
   notFound: { title: 'Page not found', body: 'Nothing lives at this address. The map is still there.', back: 'To the map' },
   desc: 'A map of Sweden’s electricity right now: where it is made, where it goes and what it costs in each price area.',
-  title: 'Sweden’s electricity, right now',
+  title: 'Sweden’s electricity, right now', pageTitle: 'Sweden’s electricity right now: live map and prices',
   foot: 'Independent of Svenska kraftnät and the other data sources',
   skip: 'Skip to content',
   past: {
@@ -194,8 +194,8 @@ const en = {
     down: (v) => `${v} lower`, up: (v) => `${v} higher`, flat: 'about the same as today', best: (a, b) => `Cheapest ${a}–${b}`, short: 'Tomorrow', today: 'Today', hour: 'Hour',
   },
   town: {
-    index: 'Today’s power price where you live', indexDesc: 'The power price now and tomorrow in 50 Swedish towns, with the cheapest and dearest times.', indexLead: 'The price is the same in a whole price area. Pick a town for the cheapest time, tomorrow’s price and power cuts nearby.', all: 'Power prices in every town',
-    title: (n) => `Power price in ${n} today`, desc: (n, z) => `The power price in ${n} (${z}) now, hour by hour and tomorrow. See the cheapest time to charge the car, wash clothes and do the dishes.`,
+    index: 'Today’s power price where you live', indexTitle: 'Electricity price today and tomorrow where you live', indexDesc: 'The power price now and tomorrow in 50 Swedish towns, with the cheapest and dearest times.', indexLead: 'The price is the same in a whole price area. Pick a town for the cheapest time, tomorrow’s price and power cuts nearby.', all: 'Power prices in every town',
+    title: (n) => `Power price in ${n} today`, pageTitle: (n) => `Electricity price in ${n} today and tomorrow`, desc: (n, z) => `The power price in ${n} (${z}) now, hour by hour and tomorrow. See the cheapest time to charge the car, wash clothes and do the dishes.`,
     lead: (n, z, city) => `${n} is in price area ${z}, ${city}.`, now: (p) => `Right now power costs ${p} per kWh.`, avg: (p) => `The average for the whole day is ${p}.`, none: 'The price cannot be shown right now.',
     run: 'Best time to run it', hours: 'Hour by hour', chart: 'Power price today and tomorrow', near: 'Nearby', plants: 'Larger power plants within 100 km', km: (n) => `${n} km away`, map: 'Show the town on the map', others: (z) => `More towns in ${z}`, more: (n) => `Power price in ${n}: today, tomorrow and hour by hour`,
   },
