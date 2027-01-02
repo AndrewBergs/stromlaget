@@ -781,6 +781,17 @@
   "zone": "SE3"
  },
  {
+  "slug": "rebnis-kraftstation",
+  "name": "Rebnis kraftstation",
+  "mw": 64,
+  "source": "hydro",
+  "operator": "Skellefteå Kraft",
+  "lon": 17.3318,
+  "lat": 66.3828,
+  "fuel": "water",
+  "zone": "SE1"
+ },
+ {
   "slug": "solleftea-kraftverk",
   "name": "Sollefteå kraftverk",
   "mw": 62,
@@ -889,6 +900,17 @@
   "lat": 57.6597,
   "fuel": "other",
   "zone": "SE3"
+ },
+ {
+  "slug": "finnforsfallet",
+  "name": "Finnforsfallet",
+  "mw": 54,
+  "source": "hydro",
+  "operator": "Skellefteå Kraft",
+  "lon": 20.3353,
+  "lat": 64.7914,
+  "fuel": "water",
+  "zone": "SE1"
  },
  {
   "slug": "sattravallen-vindkraftverk",
@@ -1056,13 +1078,13 @@
   "zone": "SE2"
  },
  {
-  "slug": "finnforsfallet",
-  "name": "Finnforsfallet",
+  "slug": "batfors-kraftstation",
+  "name": "Båtfors kraftstation",
   "mw": 42,
   "source": "hydro",
   "operator": "Skellefteå Kraft",
-  "lon": 20.3353,
-  "lat": 64.7914,
+  "lon": 20.2245,
+  "lat": 64.8324,
   "fuel": "water",
   "zone": "SE1"
  },
@@ -1071,7 +1093,7 @@
   "name": "Sikfors kraftstation",
   "mw": 40,
   "source": "hydro",
-  "operator": "Skelleftekraft",
+  "operator": "Skellefteå Kraft",
   "lon": 21.2125,
   "lat": 65.533,
   "fuel": "water",
@@ -1087,6 +1109,17 @@
   "lat": 58.9864,
   "fuel": "water",
   "zone": "SE3"
+ },
+ {
+  "slug": "granfors-kraftstation",
+  "name": "Granfors kraftstation",
+  "mw": 40,
+  "source": "hydro",
+  "operator": "Skellefteå Kraft",
+  "lon": 20.4156,
+  "lat": 64.7793,
+  "fuel": "water",
+  "zone": "SE1"
  },
  {
   "slug": "tasans-kraftverk",
@@ -1177,6 +1210,17 @@
   "zone": "SE3"
  },
  {
+  "slug": "rengards-kraftstation",
+  "name": "Rengårds kraftstation",
+  "mw": 36,
+  "source": "hydro",
+  "operator": "Skellefteå Kraft",
+  "lon": 20.023,
+  "lat": 64.9322,
+  "fuel": "water",
+  "zone": "SE1"
+ },
+ {
   "slug": "lettens-kraftverk",
   "name": "Lettens kraftverk",
   "mw": 36,
@@ -1265,6 +1309,17 @@
   "zone": "SE1"
  },
  {
+  "slug": "grytfors-kraftstation",
+  "name": "Grytfors kraftstation",
+  "mw": 31,
+  "source": "hydro",
+  "operator": null,
+  "lon": 19.1689,
+  "lat": 65.2842,
+  "fuel": "water",
+  "zone": "SE1"
+ },
+ {
   "slug": "karsefors",
   "name": "Karsefors",
   "mw": 31,
@@ -1329,6 +1384,17 @@
   "lat": 59.2624,
   "fuel": "wind",
   "zone": "SE3"
+ },
+ {
+  "slug": "uljabuoda-vindkraftspark",
+  "name": "Uljabuoda vindkraftspark",
+  "mw": 30,
+  "source": "wind",
+  "operator": "Skellefteå Kraft",
+  "lon": 17.6226,
+  "lat": 65.9662,
+  "fuel": "wind",
+  "zone": "SE1"
  },
  {
   "slug": "grytsjon",
