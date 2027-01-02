@@ -1,6 +1,7 @@
-@font-face { font-family: Grotesk; src: url(vendor/grotesk.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+/* optional: a font that arrives late waits for the next page, so the text never jumps. */
+@font-face { font-family: Grotesk; src: url(vendor/grotesk.woff2) format('woff2'); font-weight: 400 900; font-display: optional; }
 /* The same file again, for digits only: equal-width figures that keep the decimal mark narrow. */
-@font-face { font-family: Digits; src: url(vendor/grotesk.woff2) format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+30-39; font-feature-settings: "tnum"; }
+@font-face { font-family: Digits; src: url(vendor/grotesk.woff2) format('woff2'); font-weight: 400 900; font-display: optional; unicode-range: U+30-39; font-feature-settings: "tnum"; }
 /* Tokens. See design-system/stromlaget/MASTER.md for what each one is for. */
 :root {
   color-scheme: dark;
@@ -244,7 +245,7 @@ thead th { color: var(--soft); }
   .read > * { margin: 0 var(--s2) var(--s3); }
   .read > h1 { margin: 12px var(--s2); font-size: var(--t4); line-height: 1.625rem; }
   .read > #place { margin-bottom: 12px; } :is(.has-place, .has-place.has-tax) #place-out:empty { min-height: 236px; }
-  .mapwrap { position: relative; top: 0; height: max(420px, calc(100vh - 264px)); height: max(420px, calc(100svh - 264px)); border: 0; border-block: 1px solid var(--line); margin-bottom: var(--s3); }
+  .mapwrap { position: relative; top: 0; height: max(420px, calc(100vh - 264px)); height: max(420px, calc(100svh - 264px)); border: 0; border-block: 1px solid var(--line); margin-bottom: var(--s3); --under: 50px; }
   .mapwrap + .read > .block:first-child { border-top: 0; padding-top: 0; }
   .dock { left: 12px; bottom: calc(var(--under) + 12px); max-width: calc(100% - 80px); } .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0 12px 12px 0; } .scale li { width: 2rem; } .scale li:last-child { width: 2.25rem; } .scale { padding-inline: 10px; }
   .tag.cut { padding: 2px 6px; } .fuels { display: none; }

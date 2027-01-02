@@ -79,10 +79,12 @@ export async function startMap({ lang, plants, view }) {
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: `© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <a href="${href(lang, '/om')}">${T.allSources}</a>` }));
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+  const foldSources = () => map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  foldSources(); // now, so the zoom buttons above it do not jump, and again once loaded
 
   const geo = await get(file('geo.json'));
   await new Promise((r) => (map.loaded() ? r() : map.once('load', r)));
-  map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  foldSources();
 
   const add = (id, data, more) => map.addSource(id, { type: 'geojson', data, ...more });
   const set = (features) => ({ type: 'FeatureCollection', features });
