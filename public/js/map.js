@@ -288,19 +288,35 @@ export async function startMap({ lang, plants, view }) {
     ctx.fill();
   }
   // Anything that moves by itself can be stopped: by the system's setting or by the button.
-  const loop = (t) => { if (frozen()) return draw(0); draw(t); requestAnimationFrame(loop); };
   const pauseBtn = $('motion');
+  // A computer without a graphics card can struggle with this. Under 20 frames a second for two seconds
+  // running, the light stops as if the button was pressed. Pressing it starts the light again for good.
+  let from = 0, last = 0, frames = 0, slow = 0, asked = false, next = 0;
+  const run = () => { cancelAnimationFrame(next); next = requestAnimationFrame(loop); }; // never two at once
+  const loop = (t) => {
+    if (frozen()) return draw(0);
+    draw(t);
+    frames++;
+    if (t - last > 1000) { from = t; frames = 0; } // just started, or back from another tab
+    else if (t - from > 1000) {
+      slow = (frames * 1000) / (t - from) < 20 ? slow + 1 : 0;
+      from = t; frames = 0;
+      if (slow > 1 && !asked) { paused = true; pauseBtn.setAttribute('aria-pressed', true); }
+    }
+    last = t;
+    run();
+  };
   pauseBtn.setAttribute('aria-pressed', paused);
   pauseBtn.hidden = still.matches;
   pauseBtn.addEventListener('click', () => {
-    paused = !paused; gusts = [];
+    paused = !paused; gusts = []; asked = true;
     pauseBtn.setAttribute('aria-pressed', paused);
     try { if (paused) localStorage.setItem('stilla', '1'); else localStorage.removeItem('stilla'); } catch { /* storage is off */ }
-    if (!paused) requestAnimationFrame(loop);
+    if (!paused) run();
   });
   map.on('move', () => frozen() && draw(0));
-  still.addEventListener('change', () => { gusts = []; pauseBtn.hidden = still.matches; if (!frozen()) requestAnimationFrame(loop); });
-  requestAnimationFrame(loop);
+  still.addEventListener('change', () => { gusts = []; pauseBtn.hidden = still.matches; if (!frozen()) run(); });
+  map.once('idle', run); // not while the map itself is being drawn
 
   // ---- Cards
   let opener = null;
